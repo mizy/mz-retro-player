@@ -1,0 +1,381 @@
+import { getRomBlob, getRomMeta } from "../lib/db";
+import { getPlatform } from "../lib/platforms";
+import type { PlayerCommand, PlayerResponse, PlayerStatus } from "./protocol";
+
+const CDN_DATA_PATH = "https://cdn.emulatorjs.org/stable/data/";
+const BOOT_TIMEOUT_MS = 90_000;
+const AUTOSAVE_INTERVAL_MS = 15_000;
+
+let emulator: EjsEmulator | undefined;
+let started = false;
+let autosaveTimer: number | null = null;
+let bootTimer: number | null = null;
+let failedReported = false;
+let fallbackNotified = false;
+
+function byId<T extends HTMLElement>(id: string): T {
+  const element = document.getElementById(id);
+  if (!element) throw new Error(`Missing #${id}`);
+  return element as T;
+}
+
+function post(message: unknown, transfer?: Transferable[]): void {
+  window.parent.postMessage(message, window.location.origin, transfer);
+}
+
+function postStatus(status: PlayerStatus, message?: string): void {
+  post({ type: "status", status, message });
+}
+
+function postResponse(id: string, ok: boolean, data?: unknown, error?: string): void {
+  const message: PlayerResponse = { type: "response", id, ok, data, error };
+  post(message);
+}
+
+function setBoot(title: string, detail: string): void {
+  byId("boot-title").textContent = title;
+  byId("boot-detail").textContent = detail;
+}
+
+function hideBoot(): void {
+  byId("boot").hidden = true;
+}
+
+function startAutosave(): void {
+  if (autosaveTimer) window.clearInterval(autosaveTimer);
+  autosaveTimer = window.setInterval(() => {
+    void flushSram();
+  }, AUTOSAVE_INTERVAL_MS);
+}
+
+function stopAutosave(): void {
+  if (autosaveTimer) window.clearInterval(autosaveTimer);
+  autosaveTimer = null;
+}
+
+function currentEmulator(): EjsEmulator | undefined {
+  return emulator ?? window.EJS_emulator;
+}
+
+function flushSram(): Promise<void> {
+  return new Promise((resolve) => {
+    const emu = currentEmulator();
+    if (!emu?.gameManager) {
+      resolve();
+      return;
+    }
+    try {
+      emu.gameManager.saveSaveFiles();
+    } catch (error) {
+      console.warn("[player] saveSaveFiles failed", error);
+    }
+    try {
+      const timeout = window.setTimeout(() => resolve(), 1500);
+      emu.gameManager.FS.syncfs(false, () => {
+        window.clearTimeout(timeout);
+        resolve();
+      });
+    } catch (error) {
+      console.warn("[player] syncfs failed", error);
+      resolve();
+    }
+  });
+}
+
+function reportFatal(message: string): void {
+  if (failedReported) return;
+  failedReported = true;
+  setBoot("核心启动失败", message);
+  postStatus("error", message);
+  stopAutosave();
+  if (bootTimer) window.clearTimeout(bootTimer);
+}
+
+function requireEmulator(): EjsEmulator {
+  const emu = currentEmulator();
+  if (!emu) throw new Error("模拟器尚未就绪");
+  emulator = emu;
+  return emu;
+}
+
+async function captureScreenshot(): Promise<{ blob: Blob; format: string }> {
+  const emu = requireEmulator();
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const finish = (blob: Blob, format: string) => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timer);
+      resolve({ blob, format });
+    };
+    const fail = (error: Error) => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timer);
+      reject(error);
+    };
+    const timer = window.setTimeout(() => {
+      try {
+        emu.canvas.toBlob((blob) => {
+          if (blob) finish(blob, "png");
+          else fail(new Error("canvas.toBlob 返回空"));
+        }, "image/png");
+      } catch (error) {
+        fail(error instanceof Error ? error : new Error("截图失败"));
+      }
+    }, 3500);
+    try {
+      emu.screenshot((blob, format) => finish(blob, format || "png"), "canvas", "png", 1);
+    } catch (error) {
+      try {
+        emu.canvas.toBlob((blob) => {
+          if (blob) finish(blob, "png");
+          else fail(error instanceof Error ? error : new Error("截图失败"));
+        }, "image/png");
+      } catch {
+        fail(error instanceof Error ? error : new Error("截图失败"));
+      }
+    }
+  });
+}
+
+async function handleCommand(message: PlayerCommand): Promise<void> {
+  const { id, action } = message;
+  try {
+    if (action === "toggle-pause") {
+      const emu = requireEmulator();
+      if (emu.paused) emu.play();
+      else emu.pause();
+      if (emu.paused) await flushSram();
+      postResponse(id, true, { paused: emu.paused });
+      return;
+    }
+    if (action === "toggle-fast-forward") {
+      const emu = requireEmulator();
+      emu.isFastForward = !emu.isFastForward;
+      emu.gameManager.setFastForwardRatio(3);
+      emu.gameManager.toggleFastForward(emu.isFastForward ? 1 : 0);
+      postResponse(id, true, { fastForward: emu.isFastForward });
+      return;
+    }
+    if (action === "set-volume") {
+      const emu = requireEmulator();
+      const payload = message.payload as { volume?: number } | undefined;
+      const next = Math.min(1, Math.max(0, Number(payload?.volume ?? 0)));
+      emu.volume = next;
+      emu.muted = next <= 0.001;
+      emu.setVolume(next);
+      postResponse(id, true, { volume: next });
+      return;
+    }
+    if (action === "screenshot") {
+      const shot = await captureScreenshot();
+      postResponse(id, true, shot);
+      return;
+    }
+    if (action === "export-state") {
+      const emu = requireEmulator();
+      const state = new Uint8Array(emu.gameManager.getState());
+      postResponse(id, true, { state });
+      return;
+    }
+    if (action === "import-state") {
+      const emu = requireEmulator();
+      const payload = message.payload;
+      if (!(payload instanceof ArrayBuffer)) throw new Error("存档数据格式不正确");
+      emu.gameManager.loadState(new Uint8Array(payload));
+      postResponse(id, true);
+      return;
+    }
+    if (action === "flush-sram") {
+      await flushSram();
+      postResponse(id, true);
+      return;
+    }
+    if (action === "exit") {
+      await flushSram();
+      postResponse(id, true);
+      postStatus("exited");
+      stopAutosave();
+      window.setTimeout(() => {
+        try {
+          emulator?.callEvent("exit");
+        } catch {
+          // ignore
+        }
+      }, 60);
+      return;
+    }
+    postResponse(id, false, undefined, `未知命令：${action}`);
+  } catch (error) {
+    postResponse(id, false, undefined, error instanceof Error ? error.message : String(error));
+  }
+}
+
+function installKeyboardBridge(): void {
+  window.addEventListener(
+    "keydown",
+    (event) => {
+      const mod = event.metaKey || event.ctrlKey;
+      const key = event.key.toLowerCase();
+      if (mod && key === "s") {
+        event.preventDefault();
+        post({ type: "hotkey", action: event.shiftKey ? "screenshot" : "save-state" });
+      } else if (mod && key === "o") {
+        event.preventDefault();
+        post({ type: "hotkey", action: "load-state" });
+      }
+    },
+    { capture: true },
+  );
+}
+
+function installErrorReporting(): void {
+  window.addEventListener("error", (event) => {
+    if (started) return;
+    const message = event.message || "模拟器脚本加载失败";
+    if (message.includes("ResizeObserver")) return;
+    reportFatal(message);
+  });
+  window.addEventListener("unhandledrejection", (event) => {
+    if (started) return;
+    const reason = event.reason;
+    const message =
+      reason instanceof Error ? reason.message : typeof reason === "string" ? reason : "未处理的加载错误";
+    reportFatal(message);
+  });
+}
+
+function installBootWatch(): void {
+  bootTimer = window.setTimeout(() => {
+    if (started) return;
+    reportFatal(
+      "90 秒内没有启动。请检查网络是否能访问 cdn.emulatorjs.org，或浏览器扩展是否拦截了 CDN。",
+    );
+  }, BOOT_TIMEOUT_MS);
+
+  const poll = window.setInterval(() => {
+    const emu = window.EJS_emulator;
+    if (!emu) return;
+    if (emu.failedToStart && !started) {
+      window.clearInterval(poll);
+      const detail = emu.textElem?.innerText?.trim();
+      reportFatal(detail || "EmulatorJS 报告核心启动失败（可能是核心下载或格式问题）。");
+    }
+    if (started) window.clearInterval(poll);
+  }, 1600);
+}
+
+function sanitizeSaveName(title: string, id: string, ext: string): string {
+  const base = title
+    .replace(/[\\/:*?"<>|#<$+%>!`&*'{}]/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 72);
+  return `${base || "rom"}-${id.slice(0, 8)}.${ext}`;
+}
+
+async function boot(): Promise<void> {
+  installErrorReporting();
+  installKeyboardBridge();
+  installBootWatch();
+
+  const params = new URLSearchParams(window.location.search);
+  const id = params.get("id");
+  if (!id) {
+    reportFatal("缺少 ROM id");
+    return;
+  }
+
+  const [meta, blob] = await Promise.all([getRomMeta(id), getRomBlob(id)]);
+  if (!meta || !blob) {
+    reportFatal("在 IndexedDB 里找不到这个 ROM，可能已被删除。");
+    return;
+  }
+
+  const platform = getPlatform(meta.platform);
+  setBoot("正在启动核心", `${meta.title}\n${platform.label} · ${platform.note}`);
+
+  const saveName = sanitizeSaveName(meta.title, meta.id, meta.ext);
+  const gameUrl = URL.createObjectURL(blob);
+
+  window.EJS_player = "#game";
+  window.EJS_core = platform.core;
+  window.EJS_gameUrl = gameUrl;
+  window.EJS_gameName = saveName;
+  window.EJS_pathtodata = CDN_DATA_PATH;
+  window.EJS_startOnLoaded = true;
+  window.EJS_fullscreenOnLoaded = false;
+  window.EJS_language = "zh-CN";
+  window.EJS_volume = 0.7;
+  window.EJS_color = "#d7f25c";
+  window.EJS_backgroundColor = "#000000";
+  window.EJS_threads = false;
+
+  const storedVolume = Number(localStorage.getItem("mz-retro-volume") ?? "0.6");
+  if (Number.isFinite(storedVolume)) window.EJS_volume = Math.min(1, Math.max(0, storedVolume));
+
+  window.EJS_ready = () => {
+    emulator = window.EJS_emulator ?? emulator;
+    postStatus("ready");
+    setBoot("正在下载核心", "第一次运行会从 EmulatorJS CDN 拉取核心；之后走缓存。");
+  };
+  window.EJS_onGameStart = () => {
+    emulator = window.EJS_emulator ?? emulator;
+    started = true;
+    if (bootTimer) window.clearTimeout(bootTimer);
+    bootTimer = null;
+    hideBoot();
+    postStatus("started");
+    startAutosave();
+  };
+
+  const script = document.createElement("script");
+  script.src = `${CDN_DATA_PATH}loader.js`;
+  script.async = true;
+  script.onload = () => {
+    emulator = window.EJS_emulator;
+    if (emulator) {
+      emulator.on("exit", () => {
+        stopAutosave();
+        postStatus("exited");
+      });
+    }
+  };
+  script.onerror = () => {
+    reportFatal("无法下载 EmulatorJS loader.js。检查网络、广告拦截器或 CSP。");
+  };
+  document.head.appendChild(script);
+
+  // 兜底：如果 4 秒后 EJS_emulator 仍未出现，提示 CDN 可能被拦截。
+  window.setTimeout(() => {
+    if (started || fallbackNotified) return;
+    fallbackNotified = true;
+    if (!window.EJS_emulator) {
+      setBoot("等待 EmulatorJS", "loader.js 已请求但尚未初始化；CDN 可能较慢或被拦截。");
+    }
+  }, 4000);
+
+  window.addEventListener("pagehide", () => {
+    try {
+      emulator?.gameManager?.saveSaveFiles();
+    } catch {
+      // ignore
+    }
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") void flushSram();
+  });
+
+  window.addEventListener("message", (event) => {
+    if (event.origin !== window.location.origin) return;
+    if (event.source !== window.parent) return;
+    const message = event.data as PlayerCommand;
+    if (!message || message.type !== "command") return;
+    void handleCommand(message);
+  });
+}
+
+boot().catch((error) => {
+  reportFatal(error instanceof Error ? error.message : String(error));
+});
