@@ -55,10 +55,23 @@ async function deleteSaveDatabases(): Promise<void> {
   }
 }
 
-/** 删除某个 ROM 的 SRAM 文件（尽力而为；依赖 Emscripten IDBFS 的 key 约定）。 */
-export async function deleteSavesForGame(id: string): Promise<void> {
+/**
+ * 删除某个 ROM 的 SRAM 文件（尽力而为；依赖 Emscripten IDBFS 的 key 约定）。
+ * `saveToken` 用于内置精选副本：它和精选入口共享 `builtin-<id>` 存档名。
+ */
+export async function deleteSavesForGame(id: string, saveToken?: string): Promise<void> {
   const names = await listDatabaseNames();
-  const idPrefix = id.slice(0, 8);
+  const needles = new Set<string>();
+  if (id) {
+    needles.add(id);
+    if (id.length > 8) needles.add(id.slice(0, 8));
+  }
+  if (saveToken) {
+    needles.add(saveToken);
+    if (!saveToken.startsWith("builtin-") && saveToken.length > 8) {
+      needles.add(saveToken.slice(0, 8));
+    }
+  }
   const saveDbs = new Set([
     ...names.filter((name) => name.includes("data/saves") || name.startsWith("/data")),
     "/data/saves",
@@ -77,7 +90,9 @@ export async function deleteSavesForGame(id: string): Promise<void> {
             const cursor = cursorRequest.result;
             if (!cursor) return;
             const key = String(cursor.key);
-            if (key.includes(id) || key.includes(idPrefix)) cursor.delete();
+            if ([...needles].some((needle) => needle && key.includes(needle))) {
+              cursor.delete();
+            }
             cursor.continue();
           };
           transaction.oncomplete = () => resolve();
@@ -118,10 +133,12 @@ export async function clearEmulatorStorage(options: ClearEmulatorOptions = {}): 
   if (includeSaves) await deleteSaveDatabases();
 
   if (includeRuntimeCache && "caches" in window) {
+    // shell 缓存要保留（离线启动应用外壳）；这里只清 CDN 核心、内置 ROM 和旧版混合缓存。
+    const runtimePrefixes = ["mz-retro-core-", "mz-retro-roms-", "mz-retro-runtime-"];
     const cacheNames = await caches.keys();
     await Promise.all(
       cacheNames
-        .filter((name) => name.startsWith("mz-retro-runtime-"))
+        .filter((name) => runtimePrefixes.some((prefix) => name.startsWith(prefix)))
         .map((name) => caches.delete(name)),
     );
   }

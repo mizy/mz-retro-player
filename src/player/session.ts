@@ -1,7 +1,9 @@
 import { downloadBlob } from "../lib/download";
 import { formatBytes, safeFileName, stampForFileName } from "../lib/format";
 import type { RomMeta } from "../lib/db";
-import { getPlatform } from "../lib/platforms";
+import type { BuiltinRom } from "../lib/builtinRoms";
+import { builtinSaveToken, saveTokenForRom } from "../lib/saveIdentity";
+import { extensionOf, getPlatform, type PlatformId } from "../lib/platforms";
 import { toast } from "../ui/feedback";
 import type {
   PlayerAction,
@@ -13,11 +15,22 @@ import type {
 
 type SessionCallbacks = {
   onClosed?: () => void;
-  onShowKeys?: (meta: RomMeta) => void;
+  onShowKeys?: (meta: PlayerSource) => void;
 };
 
+/** 播放器只依赖这些字段；内置 ROM 不会被伪装成 RomMeta 持久化记录。 */
+export interface PlayerSource {
+  id: string;
+  title: string;
+  platform: PlatformId;
+  ext: string;
+  builtin: boolean;
+  /** SRAM / .state 的存档令牌；内置精选与卡带架副本共享同一个令牌。 */
+  saveToken: string;
+}
+
 type ActiveSession = {
-  meta: RomMeta;
+  meta: PlayerSource;
   callbacks: SessionCallbacks;
   startedAt: number;
 };
@@ -510,9 +523,37 @@ function bindButtons(): void {
     if (!session) return;
     childReady = false;
     showLoading("正在重试…", "重新向 EmulatorJS CDN 请求核心");
-    elements.frame.src = `${BASE_URL}player.html?id=${encodeURIComponent(session.meta.id)}&retry=${Date.now()}`;
+    elements.frame.src = playerFrameUrl(session.meta, true);
     armBootTimer();
   });
+}
+
+function toPlayerSource(rom: RomMeta | BuiltinRom): PlayerSource {
+  if ("fileName" in rom) {
+    return {
+      id: rom.id,
+      title: rom.title,
+      platform: rom.platform,
+      ext: rom.ext,
+      builtin: false,
+      saveToken: saveTokenForRom(rom),
+    };
+  }
+  return {
+    id: rom.id,
+    title: rom.title,
+    platform: rom.platform,
+    ext: extensionOf(rom.file) || rom.platform,
+    builtin: true,
+    saveToken: builtinSaveToken(rom.id),
+  };
+}
+
+function playerFrameUrl(source: PlayerSource, retry = false): string {
+  const key = source.builtin ? "builtin" : "id";
+  const save = encodeURIComponent(source.saveToken);
+  const retryParam = retry ? `&retry=${Date.now()}` : "";
+  return `${BASE_URL}player.html?${key}=${encodeURIComponent(source.id)}&save=${save}${retryParam}`;
 }
 
 function armBootTimer(): void {
@@ -525,11 +566,12 @@ function armBootTimer(): void {
   }, FRAME_TIMEOUT_MS);
 }
 
-export function openPlayer(meta: RomMeta, callbacks: SessionCallbacks = {}): void {
+export function openPlayer(rom: RomMeta | BuiltinRom, callbacks: SessionCallbacks = {}): void {
   if (active) return;
   bindOnce();
   bindButtons();
 
+  const meta = toPlayerSource(rom);
   active = { meta, callbacks, startedAt: 0 };
   closing = false;
   childReady = false;
@@ -563,7 +605,7 @@ export function openPlayer(meta: RomMeta, callbacks: SessionCallbacks = {}): voi
   void challengeFullscreen();
   startGamepadWatch();
 
-  elements.frame.src = `${BASE_URL}player.html?id=${encodeURIComponent(meta.id)}`;
+  elements.frame.src = playerFrameUrl(meta);
   elements.frame.addEventListener(
     "load",
     () => {
@@ -619,6 +661,6 @@ export function isPlayerOpen(): boolean {
   return Boolean(active);
 }
 
-export function getPlayerMeta(): RomMeta | null {
+export function getPlayerMeta(): PlayerSource | null {
   return active?.meta ?? null;
 }

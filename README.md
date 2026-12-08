@@ -4,7 +4,8 @@
 
 - **纯前端**：Vite + TypeScript，无后端、无账号、无上传。
 - **ROM 留在本机**：卡带文件存在 IndexedDB，模拟器核心从 EmulatorJS CDN 加载。
-- **PWA**：可安装；首次联网加载后，Service Worker 会缓存应用外壳和 EmulatorJS 核心，断网也能继续玩已缓存的平台。
+- **精选内置**：仓库附带少量明确授权的免费 homebrew ROM，可直接开玩或复制到自己的卡带架。
+- **PWA**：可安装；首次联网加载后，Service Worker 会缓存应用外壳、EmulatorJS 核心和玩过的内置 ROM，断网也能继续玩已缓存的平台。
 - **存档**：SRAM 自动写入 IndexedDB；工具栏可导出 / 导入 `.state` 手动存档。
 
 模拟核心直接使用 [EmulatorJS](https://github.com/EmulatorJS/EmulatorJS) **4.2.3**，数据路径固定为 `https://cdn.emulatorjs.org/stable/data/`。没有自写 CPU / 图形核心。
@@ -29,7 +30,53 @@ pnpm build
 pnpm preview
 ```
 
-`pnpm build` 会先执行 `tsc --noEmit`，再产出 `dist/`（包含 `sw.js` 和 Web App Manifest）。
+`pnpm build` 会先执行内置 ROM 校验（`check-builtin-roms.mjs`），再跑 `tsc --noEmit`，最后产出 `dist/`（包含 `sw.js`、Web App Manifest 和 `roms/`）。只想快速校验内置 ROM 或类型：
+
+```bash
+pnpm check:builtin   # 文件存在、大小、SHA256、许可证字段、总大小
+pnpm verify          # check:builtin + tsc --noEmit
+```
+
+---
+
+## 内置精选 ROM
+
+首页在「你的卡带架」上方展示「精选内置」区。每张卡片显示标题、平台、作者、许可证，并提供两个按钮：
+
+- **开始玩**：直接从同源路径 `roms/<file>` 加载对应 ROM（`fetch` → Blob），不写入卡带架，也不占用你的 ROM 库。
+- **加入我的卡带架**：复用普通导入的 IndexedDB 写入逻辑，把 ROM 复制成一条本地卡带。去重使用 manifest 的稳定键（条目 `id` 与 SHA256，和 `file` 一一对应）；重复点击不会产生第二条记录。
+
+内置 ROM 的 SRAM 存档使用统一的 `builtin-<manifest id>` 令牌。因此「开始玩」和「加入卡带架后再启动」看到的是同一份存档；删除内置副本会同时清理这份共享 SRAM，弹窗会明确提示。
+
+### 内置清单
+
+| 标题 | 平台 | 作者 | 许可证 | 来源 |
+| --- | --- | --- | --- | --- |
+| Nova the Squirrel | NES | NovaSquirrel | GPL-3.0-or-later（代码）/ CC BY-NC-SA 4.0（素材） | <https://github.com/NovaSquirrel/NovaTheSquirrel> |
+| Robot Finds Kitten | NES | Damian Yerrick (PinoBatch) | zlib | <https://github.com/pinobatch/rfk-nes> |
+| Tobu Tobu Girl | GB | Tangram Games（Simon Larsen、Lukas Nystrand）；音乐 potato-tan | MIT（代码）/ CC BY 4.0（素材） | <https://github.com/SimonLarsen/tobutobugirl> |
+| µCity | GBC | AntonioND / SkyLyrac（Antonio Niño Díaz） | GPL-3.0-or-later（代码）/ CC BY-SA 4.0（媒体） | <https://codeberg.org/SkyLyrac/ucity> |
+| Anguna: Warriors of Virtue | GBA | Nathan Tolbert (gauauu)；美术 Chris Hildenbrand；音乐 Electric Keet、Magic Fred | 作者允许自由分发二进制（见 `roms/licenses/anguna.txt`） | <http://www.tolberts.net/anguna> |
+| Horizontal Shooter | SNES | Marcus Rowe (The UnDisbeliever) | MIT（代码）/ CC0（图像） | <https://github.com/undisbeliever/horizontal-shooter> |
+| Miniplanets (REMIX) | MD | Javier Degirolmo (Sik) | zlib | <https://github.com/sikthehedgehog/miniplanets> |
+| Dragon's Castle | MD | Javier Degirolmo (Sik) | zlib | <https://github.com/sikthehedgehog/dragon> |
+| Old Towers | MD | RetroSouls（Denis Grachev；音乐 Oleg Nikitin） | CC BY-NC-SA 4.0 | <https://retrosouls.itch.io/old-towers> |
+
+逐款作者、官方发布链接、许可证说明与 SHA256 见 [`public/roms/CREDITS.md`](./public/roms/CREDITS.md)；机器可读清单位于 [`public/roms/manifest.json`](./public/roms/manifest.json)。
+
+### 授权说明
+
+- 仓库只分发**公有领域、CC0、开源许可证或作者明确允许再分发**的免费 homebrew ROM，并保留原作者署名与许可证说明。
+- 不包含商业游戏、盗版 ROM、来源不明或授权不清的 fan game。无法核对来源或许可证的条目会直接从 manifest 与 CREDITS 中移除。
+- `pnpm check:builtin` 会逐款校验文件存在、大小、SHA256，以及作者 / 许可证 / 来源 URL / 许可证链接字段；任一缺失或哈希不一致都会非零退出，`pnpm build` 因此失败。
+- **仓库只分发明确授权的免费 ROM，商业游戏请自行导入合法 dump。** 本仓库不提供、也不下载商业 ROM 或 BIOS。
+
+### 离线策略
+
+1. 首次在线打开页面时，Service Worker 缓存应用外壳（含 `roms/manifest.json` 与 `roms/CREDITS.md`，但**不包含 ROM 二进制**）；首次启动核心时缓存对应平台的 EmulatorJS 文件。
+2. 内置 ROM 不预装进安装包，而是在第一次「开始玩」时按需写入同源缓存。玩过一次后，断网仍可重玩。
+3. 从未在线加载过的内置 ROM / 核心在断网时会显示明确错误，联网后重试即可。
+4. 内置 ROM 缓存命名空间由 `public/roms/` 内容哈希决定：ROM 不变时跨构建复用，ROM 更新后自动切换并清理旧缓存。更新 ROM 时仍需同步 manifest、CREDITS 与 SHA256。
 
 ---
 
@@ -57,11 +104,11 @@ pnpm preview
 
 - 扩展名只决定「默认用哪个核心」。同名 / 同大小文件会被视为重复导入并跳过。
 - `.bin` 默认按 Mega Drive 处理；不支持 PSX / Sega CD 等其它 `.bin` 系统。
-- 街机请使用 **`.zip` 的 FBNeo ROM set**。Neo Geo 游戏可能还需要对应的 BIOS 文件；本 MVP 不内置任何 BIOS 或 ROM。
+- 街机请使用 **`.zip` 的 FBNeo ROM set**。Neo Geo 游戏可能还需要对应的 BIOS 文件；本仓库不内置任何 BIOS，只内置明确授权的免费 homebrew ROM。
 - 不支持 `.7z` 街机包、`.cue` / 多轨光盘镜像、FDS、SNES MSU-1 等额外文件。
 - 单个文件上限 **512 MB**。
 
-> 本仓库不附带、不下载任何商业 ROM。请只运行你合法拥有 / 有权使用的 dump。
+> 商业游戏（NES / SNES / GB / GBA / MD 等）请自行导入你合法拥有或有权限使用的 dump。仓库只分发明确授权的免费 ROM，不提供、也不下载商业 ROM。
 
 ---
 
@@ -113,14 +160,14 @@ pnpm preview
 | --- | --- |
 | ROM 文件 + 卡带元数据 | IndexedDB → `mz-retro-player`（`roms` / `rom-blobs`） |
 | SRAM 自动存档 | EmulatorJS / Emscripten IDBFS → IndexedDB → `/data/saves` |
-| 核心 / 运行缓存 | IndexedDB → `EmulatorJS-core` 等；Service Worker Cache → `mz-retro-runtime-v1` |
+| 核心 / 运行缓存 | IndexedDB → `EmulatorJS-core` 等；Service Worker Cache → `mz-retro-core-*`（CDN） / `mz-retro-roms-*`（内置 ROM 与 manifest） |
 | 手动存档 | 下载到你选择的本地路径，`.state` 文件 |
 
 - SRAM 在游戏运行期间**每 15 秒**写一次，暂停 / 退出 / 页面隐藏时也会触发保存。
 - 「存档」导出的是即时状态（`.state`），不是 SRAM；读档需要与当前 ROM / 核心匹配。
-- 删除单个卡带会尽量删除对应 SRAM（按 ROM id 匹配存档文件）；「清空库」会清掉 SRAM 与 ROM 缓存，但保留核心缓存。
-- 同名同大小的文件会被视为重复并跳过；如果先删除再重新导入同一文件，会生成新的 ROM id，旧 SRAM 不会自动迁移。
-- 帮助弹窗里的「清除模拟器缓存与存档」会删除所有 SRAM、ROM 缓存、核心缓存和 CDN 运行时缓存；卡带库不受影响。
+- 删除单个卡带会尽量删除对应 SRAM（按 ROM id / 存档令牌匹配）；内置精选副本使用共享令牌，删除时会一并清理与精选入口共用的 SRAM。
+- 同名同大小的文件会被视为重复并跳过；如果先删除再重新导入同一文件，会生成新的 ROM id，旧 SRAM 不会自动迁移。手工导入与内置 ROM 同名同大小的文件会认领 `builtin-<manifest id>` 令牌，从而复用内置存档。
+- 帮助弹窗里的「清除模拟器缓存与存档」会删除所有 SRAM、ROM 缓存、核心缓存和 CDN / 内置 ROM 的 CacheStorage 缓存；应用外壳缓存与卡带库不受影响。
 - 浏览器清理站点数据 / 无痕模式关闭会丢失 ROM 与存档。首次导入会尝试申请持久存储，但浏览器仍可能回收。
 
 ---
@@ -143,9 +190,11 @@ pnpm build
 
    `manifest.webmanifest` 的 `scope` / `start_url` 使用相对路径，`player.html` 和 `sw.js` 也会跟随 `BASE_PATH`。
 3. **Service Worker 缓存**：
-   - 构建时注入真实产物清单，`sw.js` 缓存 `index.html`、`player.html`、JS/CSS、图标。
-   - EmulatorJS CDN 请求走 `cache-first`，首次联网加载过的核心可在断网后复用。
-   - 修改代码后重新构建会生成新版本缓存并清理旧的 shell cache；`mz-retro-runtime-v1` 保留 CDN 缓存。
+   - 构建时注入真实产物清单，`sw.js` 缓存 `index.html`、`player.html`、JS/CSS、图标，以及 `roms/manifest.json` / `roms/CREDITS.md`；ROM 二进制被构建脚本明确排除。
+   - 三套命名空间：`mz-retro-shell-<build>`（应用外壳，按构建版本轮换）、`mz-retro-core-v3`（EmulatorJS CDN，手工 `CACHE_VERSION`）、`mz-retro-roms-<内容哈希>`（内置 ROM 与元数据）。
+   - EmulatorJS CDN 与内置 ROM 请求走 `cache-first`；应用更新不会误删核心缓存，ROM 更新会自动换 `roms` 命名空间。
+   - 激活时清理所有不属于当前三套命名空间的 `mz-retro-*` 缓存（含旧版 `mz-retro-runtime-*`）。
+   - 子路径部署时 `BASE_URL` 会同时作用于 `roms/*` 请求、`sw.js` 注册和 `player.html`，`public/roms/*` 原样复制到 `dist/roms/*`，不会被内联。
 4. **CSP**：如果站点配置了 Content-Security-Policy，需要允许：
    - `script-src 'self' https://cdn.emulatorjs.org blob:`（EmulatorJS 会动态加载脚本和 blob 核心）
    - `connect-src 'self' https://cdn.emulatorjs.org blob:`
@@ -170,13 +219,19 @@ mz-retro-player/
 ├── public/
 │   ├── manifest.webmanifest   # PWA manifest
 │   ├── favicon.svg
-│   └── icons/                 # 192 / 512 / maskable PNG
+│   ├── icons/                 # 192 / 512 / maskable PNG
+│   └── roms/                  # 内置精选：manifest、CREDITS、许可证、ROM 文件
+│       ├── manifest.json
+│       ├── CREDITS.md
+│       └── licenses/
 ├── src/
 │   ├── main.ts                # 导入、列表、容量、帮助、启动播放器
 │   ├── styles.css             # 复古 CRT 风格 UI
 │   ├── sw.js                  # 手写 Service Worker 模板（构建时注入清单）
 │   ├── lib/
 │   │   ├── db.ts              # IndexedDB 卡带库
+│   │   ├── builtinRoms.ts     # 内置 manifest、同源 ROM 加载
+│   │   ├── saveIdentity.ts    # 内置/普通卡带的存档令牌
 │   │   ├── platforms.ts       # 扩展名 → 平台 / 核心映射、标题清洗
 │   │   ├── format.ts          # 字节 / 时间格式化
 │   │   ├── storage.ts         # StorageManager 容量 / 持久化
@@ -190,6 +245,7 @@ mz-retro-player/
 │   │   └── emulatorjs.d.ts    # EmulatorJS 全局 API 类型
 │   └── ui/feedback.ts         # toast / confirm
 ├── scripts/
+│   ├── check-builtin-roms.mjs # 内置 ROM 文件/大小/SHA256/许可证校验
 │   ├── smoke.mjs              # Playwright：空库 + mock ROM 导入截图
 │   ├── core-check.mjs         # Playwright：真实公开测试 ROM 启动核心
 │   ├── feature-check.mjs      # Playwright：暂停/快进/音量/截图/存档/删除
@@ -272,10 +328,16 @@ BASE_URL=http://127.0.0.1:5173/ TEST_ROM=tmp/test-roms/nestest.nes \
 用 `pnpm preview`（生产构建）验证：
 
 - Service Worker 注册 / 激活：通过
-- 应用外壳预缓存（`index.html`、`player.html`、JS/CSS、图标）：通过
+- 应用外壳预缓存（`index.html`、`player.html`、JS/CSS、图标、manifest、CREDITS、许可证文本）：通过
+- 安装包中不含任何 ROM 二进制；首次播放才写入 `mz-retro-roms-<hash>`：通过
 - 断网后重新打开首页：通过
 - **首次在线加载 NES 核心后断网，重新启动同一 ROM：核心正常启动，通过**
 - **断网后启动另一盘未在线打开过的 NES ROM（同核心、不同 query id）：仍能启动，通过**（SW 对 `player.html?id=...` 的导航回退）
+- **内置精选首次在线打开后断网刷新，重新启动同一游戏：核心正常启动，通过**
+- **未缓存的内置 ROM 断网启动：显示「还没有缓存到本机」错误，通过**
+- 旧 `mz-retro-runtime-*` / 旧 shell / 旧 roms 缓存在激活时清理，shell 与核心/ROM 缓存互不误删：通过
+- PWA 可安装性（Chrome CDP `Page.getInstallabilityErrors`）：无错误
+- 子路径 `BASE_PATH=/mz-retro-player/` 构建下 `roms/*` 与资源路径可访问；320 / 360 / 390px 移动端无横向溢出，精选卡可横向滚动：通过
 - CDN 运行时缓存条目：`loader.js`、`emulator.min.js`、`emulator.min.css`、`zh-CN.json`、`version.json`、核心报告、`fceumm-legacy-wasm.data`、`extract7z.js`
 
 ### 仍未验证 / 已知边界
@@ -292,9 +354,10 @@ BASE_URL=http://127.0.0.1:5173/ TEST_ROM=tmp/test-roms/nestest.nes \
 ## 隐私与合规
 
 - 没有后端、没有账号、没有遥测、没有 ROM 上传。
-- 唯一的外部网络请求是 EmulatorJS CDN 的 loader / 核心 / 语言文件。
-- 只应导入你合法拥有的 ROM dump；不要分发商业 ROM。
-- 本项目不提供 ROM、BIOS 或游戏下载链接。
+- 外部网络请求只有两类：同源的 `roms/` 静态文件（内置精选）和 EmulatorJS CDN 的 loader / 核心 / 语言文件。
+- 内置精选只包含明确授权的免费 homebrew ROM，来源、作者、许可证与 SHA256 见 `public/roms/CREDITS.md`。
+- 用户自己导入的 ROM 只存在于本机 IndexedDB；请只导入你合法拥有或有权限使用的 dump。
+- **仓库只分发明确授权的免费 ROM，商业游戏请自行导入合法 dump。** 本项目不提供商业 ROM、BIOS 或游戏下载链接。
 
 ---
 

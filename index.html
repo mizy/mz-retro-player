@@ -70,6 +70,9 @@
                 <button class="btn btn--primary btn--lg" id="empty-import-btn" type="button">
                   选择 ROM 文件
                 </button>
+                <button class="btn btn--ghost btn--lg" id="featured-jump" type="button" hidden>
+                  先玩精选内置
+                </button>
                 <button class="btn btn--ghost btn--lg" id="empty-help-btn" type="button">
                   怎么玩？
                 </button>
@@ -135,6 +138,33 @@
               EmulatorJS CDN 下载模拟器文件。
             </p>
           </div>
+        </section>
+
+        <section
+          class="featured-view"
+          id="featured-view"
+          hidden
+          aria-labelledby="featured-title"
+        >
+          <div class="featured-heading">
+            <div>
+              <p class="eyebrow"><span>FREE HOME BREW</span> // 免导入</p>
+              <h2 id="featured-title">精选内置</h2>
+              <p class="featured-sub">
+                明确授权的免费 homebrew ROM，点开即玩；也可以加入你的卡带架。
+                商业游戏请自行导入合法 dump。
+              </p>
+            </div>
+            <a
+              class="featured-credits"
+              href="./roms/CREDITS.md"
+              target="_blank"
+              rel="noreferrer noopener"
+            >
+              来源与许可证 ↗
+            </a>
+          </div>
+          <div class="featured-track" id="featured-track" role="list"></div>
         </section>
 
         <section class="library-view" id="library-view" hidden aria-labelledby="library-title">

@@ -6,9 +6,11 @@
   "description": "本地复古模拟器 PWA：NES / SNES / GB / GBA / MD / FBNeo 街机，ROM 只存本机。",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "node scripts/check-builtin-roms.mjs && tsc --noEmit && vite build",
     "preview": "vite preview",
     "smoke": "node scripts/smoke.mjs",
+    "check:builtin": "node scripts/check-builtin-roms.mjs",
+    "verify": "node scripts/check-builtin-roms.mjs && tsc --noEmit",
     "core-check": "node scripts/core-check.mjs",
     "feature-check": "node scripts/feature-check.mjs",
     "icons": "node scripts/generate-icons.mjs"

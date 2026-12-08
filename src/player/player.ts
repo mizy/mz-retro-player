@@ -1,5 +1,12 @@
 import { getRomBlob, getRomMeta } from "../lib/db";
-import { getPlatform } from "../lib/platforms";
+import {
+  fetchBuiltinRomBlob,
+  loadBuiltinRoms,
+  romFileExt,
+  type BuiltinRom,
+} from "../lib/builtinRoms";
+import { builtinSaveToken } from "../lib/saveIdentity";
+import { getPlatform, type PlatformId } from "../lib/platforms";
 import type { PlayerCommand, PlayerResponse, PlayerStatus } from "./protocol";
 
 const CDN_DATA_PATH = "https://cdn.emulatorjs.org/stable/data/";
@@ -266,13 +273,30 @@ function installBootWatch(): void {
   }, 1600);
 }
 
-function sanitizeSaveName(title: string, id: string, ext: string): string {
+function describeBuiltinLoadError(error: unknown, title?: string): string {
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    return `${title ? `《${title}》` : "内置精选"}还没有缓存到本机。首次打开需要联网；联网玩过一次后，断网也能启动。`;
+  }
+  const message = error instanceof Error ? error.message : String(error);
+  return `内置 ROM 加载失败：${message}`;
+}
+
+function sanitizeSaveToken(token: string): string {
+  const safe = token
+    .replace(/[^a-zA-Z0-9._-]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  // 普通卡带沿用 ROM id 前 8 位，保持已有 SRAM 文件名不变；
+  // 内置精选需要保留完整的 builtin-<manifest id>，避免所有精选共用同一个存档名。
+  return (safe.startsWith("builtin-") ? safe.slice(0, 64) : safe.slice(0, 8)) || "rom";
+}
+
+function sanitizeSaveName(title: string, saveToken: string, ext: string): string {
   const base = title
     .replace(/[\\/:*?"<>|#<$+%>!`&*'{}]/g, "")
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, 72);
-  return `${base || "rom"}-${id.slice(0, 8)}.${ext}`;
+  return `${base || "rom"}-${sanitizeSaveToken(saveToken)}.${ext}`;
 }
 
 async function boot(): Promise<void> {
@@ -282,21 +306,75 @@ async function boot(): Promise<void> {
 
   const params = new URLSearchParams(window.location.search);
   const id = params.get("id");
-  if (!id) {
+  const builtinId = params.get("builtin");
+  const saveTokenParam = params.get("save")?.trim();
+  if (!id && !builtinId) {
     reportFatal("缺少 ROM id");
     return;
   }
 
-  const [meta, blob] = await Promise.all([getRomMeta(id), getRomBlob(id)]);
+  type PlayerRomMeta = {
+    id: string;
+    title: string;
+    ext: string;
+    platform: PlatformId;
+  };
+
+  let meta: PlayerRomMeta | null = null;
+  let blob: Blob | null = null;
+
+  if (builtinId) {
+    let roms: BuiltinRom[];
+    try {
+      roms = await loadBuiltinRoms();
+    } catch (error) {
+      reportFatal(describeBuiltinLoadError(error));
+      return;
+    }
+    const rom = roms.find((item) => item.id === builtinId);
+    if (!rom) {
+      reportFatal("在 roms/manifest.json 里找不到这个内置 ROM。");
+      return;
+    }
+    meta = {
+      id: rom.id,
+      title: rom.title,
+      ext: romFileExt(rom),
+      platform: rom.platform,
+    };
+    try {
+      blob = await fetchBuiltinRomBlob(rom);
+    } catch (error) {
+      reportFatal(describeBuiltinLoadError(error, rom.title));
+      return;
+    }
+  } else if (id) {
+    const [storedMeta, storedBlob] = await Promise.all([getRomMeta(id), getRomBlob(id)]);
+    if (!storedMeta || !storedBlob) {
+      reportFatal("在 IndexedDB 里找不到这个 ROM，可能已被删除。");
+      return;
+    }
+    meta = {
+      id: storedMeta.id,
+      title: storedMeta.title,
+      ext: storedMeta.ext,
+      platform: storedMeta.platform,
+    };
+    blob = storedBlob;
+  }
+
   if (!meta || !blob) {
-    reportFatal("在 IndexedDB 里找不到这个 ROM，可能已被删除。");
+    reportFatal("ROM 数据为空，无法启动。");
     return;
   }
 
   const platform = getPlatform(meta.platform);
   setBoot("正在启动核心", `${meta.title}\n${platform.label} · ${platform.note}`);
 
-  const saveName = sanitizeSaveName(meta.title, meta.id, meta.ext);
+  const saveToken =
+    saveTokenParam ||
+    (builtinId ? builtinSaveToken(builtinId) : id || meta.id);
+  const saveName = sanitizeSaveName(meta.title, saveToken, meta.ext);
   const gameUrl = URL.createObjectURL(blob);
 
   window.EJS_player = "#game";

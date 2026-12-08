@@ -9,6 +9,13 @@ export interface RomMeta {
   size: number;
   importedAt: number;
   lastPlayedAt: number | null;
+  /**
+   * 来自内置精选 manifest 的稳定来源键（manifest `id`）。
+   * 手工导入同名同大小的内置 ROM 时也会写入，用于去重并共享同一存档令牌。
+   */
+  builtinId?: string;
+  /** 内置 ROM 的 SHA256，用于跨入口的内容级去重。 */
+  builtinSha256?: string;
 }
 
 interface RomBlobRecord {

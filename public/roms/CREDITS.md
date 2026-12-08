@@ -1,0 +1,110 @@
+# 内置 ROM 来源与许可（CREDITS）
+
+本目录只收录**公有领域、CC0，或作者明确允许再分发的免费 / 开源 homebrew ROM**。
+不包含任何商业游戏、盗版 ROM、来源不明或授权不清的 fan game。
+
+所有文件均为作者发布的原始二进制（未修改游戏内容），仅按平台重命名了扩展名 / 文件名。
+`manifest.json` 记录了每个文件的 SHA256；`node scripts/check-builtin-roms.mjs` 会校验大小、哈希与许可证字段。
+
+> 商业游戏（NES / SNES / GB / GBA / MD 等）请自行导入你合法拥有或有权使用的 dump。本仓库不提供、也不下载商业 ROM。
+
+## 清单
+
+| 标题 | 平台 | 作者 | 许可证 | 来源 |
+| --- | --- | --- | --- | --- |
+| Nova the Squirrel | NES | NovaSquirrel | GPL-3.0-or-later（代码）/ CC BY-NC-SA 4.0（素材） | <https://github.com/NovaSquirrel/NovaTheSquirrel> |
+| Robot Finds Kitten | NES | Damian Yerrick (PinoBatch) | zlib | <https://github.com/pinobatch/rfk-nes> |
+| Tobu Tobu Girl | GB | Tangram Games（Simon Larsen、Lukas Nystrand）；音乐 potato-tan | MIT（代码）/ CC BY 4.0（素材） | <https://github.com/SimonLarsen/tobutobugirl> |
+| µCity | GBC | AntonioND / SkyLyrac（Antonio Niño Díaz） | GPL-3.0-or-later（代码）/ CC BY-SA 4.0（媒体） | <https://codeberg.org/SkyLyrac/ucity> |
+| Anguna: Warriors of Virtue | GBA | Nathan Tolbert (gauauu)；美术 Chris Hildenbrand；音乐 Electric Keet、Magic Fred | 作者允许自由分发二进制（见 `licenses/anguna.txt`） | <http://www.tolberts.net/anguna> |
+| Horizontal Shooter | SNES | Marcus Rowe (The UnDisbeliever) | MIT（代码）/ CC0（图像） | <https://github.com/undisbeliever/horizontal-shooter> |
+| Miniplanets (REMIX) | MD | Javier Degirolmo (Sik) | zlib | <https://github.com/sikthehedgehog/miniplanets> |
+| Dragon's Castle | MD | Javier Degirolmo (Sik) | zlib | <https://github.com/sikthehedgehog/dragon> |
+| Old Towers | MD | RetroSouls（Denis Grachev；音乐 Oleg Nikitin） | CC BY-NC-SA 4.0 | <https://retrosouls.itch.io/old-towers> |
+
+## SHA256 校验值
+
+`manifest.json` 与仓库中的实际文件必须逐字节一致；`node scripts/check-builtin-roms.mjs`
+会同时核对文件大小、SHA256、许可证字段，以及本文件是否记录了每款 ROM 的标题与哈希。
+
+| 标题 | SHA256 |
+| --- | --- |
+| Nova the Squirrel | `e4780e90b9d1587489bfb797d2ca395be21371ea9262fa9f87f99324ec6960ab` |
+| Robot Finds Kitten | `13abbea91f553780c88c2a85a40b7e86fd5916026c01bfc4f88a8b9b9a9abfe1` |
+| Tobu Tobu Girl | `5d3871cae77db2287807e8914fd21f76203e73aa3fec20955489d45cb4571d8f` |
+| µCity | `9422ee2ca7b7ea1d46b58b2a429fff3f354dfd3e732dee1e7ae6220f148ce6e0` |
+| Anguna: Warriors of Virtue | `cd3b969d5ed6b38b2039c11b894d6db2fc3fad209a7fd046bee241cc66069851` |
+| Horizontal Shooter | `7b61cfed57c716f1829319aa28e483ebb540f31123bd1b934ae6c3780a9a84aa` |
+| Miniplanets (REMIX) | `e8aee1b9fedca87b638a7624709d7f6e1a2aff8a5222083346d1cd63963acbe7` |
+| Dragon's Castle | `c44c1d349ac7835b9a410ef3f58e9800897726c72be646208cf62dc9c8e0b975` |
+| Old Towers | `39cd650d9225785e9c93d3beb8ba95334eb16077ab930cbfe5f75d9999991576` |
+
+## 逐项说明
+
+### Nova the Squirrel
+
+- 版权：NovaSquirrel。
+- 代码：GNU GPL v3 或更高版本；素材：CC BY-NC-SA 4.0。
+- 官方发布：<https://github.com/NovaSquirrel/NovaTheSquirrel/releases/tag/v1.0.6a>。
+- 本仓库分发的是官方 `nova.nes` 发布二进制，未作修改。
+
+### Robot Finds Kitten (NES)
+
+- 版权：Copyright (c) 2017 Damian Yerrick。
+- 许可证：zlib License。允许为任何目的使用、修改和自由再分发，包括商业应用；须保留版权与许可声明，不得歪曲来源。
+- 官方发布：<https://github.com/pinobatch/rfk-nes/releases/tag/v0.10>。
+
+### Tobu Tobu Girl
+
+- 版权：Tangram Games。
+- 代码：MIT License；美术、文本、声音与音乐：CC BY 4.0。
+- 官方源码 / 页面：<https://github.com/SimonLarsen/tobutobugirl>、<https://tangramgames.itch.io/tobutobugirl>。
+- ROM 取自 Homebrew Hub 对官方免费发布二进制的镜像：<https://hh.gbdev.io/game/tobutobugirl>。
+
+### µCity
+
+- 版权：Antonio Niño Díaz（AntonioND / SkyLyrac）。
+- 代码：GPL-3.0-or-later（仅带 GPL 头的文件）；媒体：CC BY-SA 4.0。
+- 官方源码与发布：<https://codeberg.org/SkyLyrac/ucity/releases/tag/v1.3>。
+- 分发的是 `ucity.gbc`（v1.3），未修改。
+
+### Anguna: Warriors of Virtue
+
+- 版权：Nathan Tolbert 及署名贡献者。
+- 作者在原 README 中明确写道：**“Anguna may be distributed freely in binary form, as long as the text of this file is made available with it.”**
+- 为满足该条件，完整原 README 已随 ROM 一起放在 [`licenses/anguna.txt`](./licenses/anguna.txt)。
+- 官方页面：<http://www.tolberts.net/anguna>。
+- 图形、音乐等资源不得在其它项目中使用；本仓库只分发完整、未修改的游戏二进制。
+
+### Horizontal Shooter
+
+- 版权：Copyright (c) 2016–2019, Marcus Rowe <undisbeliever@gmail.com>。
+- 代码：MIT License；图像：CC0。
+- 官方发布：<https://github.com/undisbeliever/horizontal-shooter/releases/tag/v1.1>。
+
+### Miniplanets (REMIX)
+
+- 版权：©2016, 2022 Javier Degirolmo。
+- 许可证：zlib License（允许自由使用、修改、再分发，包括商业应用；须保留声明、不得歪曲来源）。
+- 官方源码：<https://github.com/sikthehedgehog/miniplanets>；作者发布页：<https://sik.itch.io/miniplanets>。
+- 分发的是仓库内 `Miniplanets REMIX Ver (REV04).bin`，仅重命名为 `.md`。
+
+### Dragon's Castle
+
+- 版权：©2016 Javier Degirolmo。
+- 许可证：zlib License。
+- 官方源码：<https://github.com/sikthehedgehog/dragon>。
+- 分发的是作者提供的预编译 `witch.bin`，仅重命名为 `.md`。
+
+### Old Towers
+
+- 版权：RetroSouls（游戏 Denis Grachev；音乐 Oleg Nikitin）。
+- 许可证：Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International。
+- 作者发布页：<https://retrosouls.itch.io/old-towers>。
+- 本仓库仅作非商业分发；如再分发请保留署名并以相同许可证共享。
+
+## 再分发说明
+
+- 本仓库是免费、无广告、无付费墙的非商业项目，符合上述 CC BY-NC / BY-NC-SA 条款的非商业使用要求。
+- GPL / zlib / MIT 组件各自的许可证继续适用于对应 ROM；本仓库整体不改变这些许可证。
+- 如作者要求下架某个 ROM，请提交 issue，我们会立即移除并更新 `manifest.json` 与哈希。
