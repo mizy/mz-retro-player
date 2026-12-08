@@ -9,6 +9,8 @@
 
 模拟核心直接使用 [EmulatorJS](https://github.com/EmulatorJS/EmulatorJS) **4.2.3**，数据路径固定为 `https://cdn.emulatorjs.org/stable/data/`。没有自写 CPU / 图形核心。
 
+在线地址：<https://mizy.github.io/mz-retro-player/>（GitHub Pages，推送 `main` 自动构建部署）
+
 ---
 
 ## 快速开始
