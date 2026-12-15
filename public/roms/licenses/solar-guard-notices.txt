@@ -1,0 +1,43 @@
+Solar Guard — third-party art notices
+=====================================
+
+Source repository:
+https://github.com/Deft-Spade/Solar-Guard
+
+The game's own source code and original assets are licensed under GPL-3.0
+(see licenses/solar-guard.txt). The following third-party artwork is used with
+the licenses stated below, as documented in the upstream
+"Art Acknowledgments" directory:
+https://github.com/Deft-Spade/Solar-Guard/tree/main/Art%20Acknowledgments
+
+- Planet Orbit Background by ArthCarvalho — OGA-BY 3.0
+  https://opengameart.org/content/planet-orbit-background
+- Space Ships by Eikester — CC BY 3.0
+  https://opengameart.org/content/space-ships-0
+- Brown Asteroid by FunwithPixels — CC BY 4.0 / CC BY 3.0 / CC BY-SA 4.0 / CC BY-SA 3.0
+  https://opengameart.org/content/top-down-space-fighters
+- Grid HUD by Ivan Voirol — CC BY 3.0 (used license)
+  https://opengameart.org/content/grid-hud
+- Faction9 Spacestations by MillionthVector — CC BY 3.0
+  https://opengameart.org/content/set-faction9-spacestations
+- Textured space station by MillionthVector — CC BY 3.0
+  https://opengameart.org/content/textured-space-station
+- Asteroid Belt by NASA — Public Domain / CC0 for derivatives
+  https://commons.wikimedia.org/wiki/File:Asteroid_Belt.svg
+- Space Carrier by NaksRifati — CC0 1.0
+  https://opengameart.org/content/space-carrier
+- Some top-down spaceships by Rawdanitsu — CC0 1.0
+  https://opengameart.org/content/some-top-down-spaceships
+- Solar System by ShinyOgre — CC BY-SA 3.0
+  https://opengameart.org/content/solar-system
+- Top-down Space Fighters by Skorpio — CC BY-SA 3.0 (used license)
+  https://opengameart.org/content/top-down-space-fighters
+- font-8x8 by Pixel-boy / Sparklin Labs — CC0 1.0
+  https://github.com/sparklinlabs/superpowers-asset-packs/tree/master/western-fps-2d
+- Asteroids/Debris Set by The_Scientist___ — CC0 1.0
+  https://opengameart.org/content/asteroidsdebris-set
+- Space Ships by nareiK — CC BY 3.0
+  https://opengameart.org/content/space-ships-1
+
+Derivative artwork and per-asset license details are available in the upstream
+Art Acknowledgments directory linked above.

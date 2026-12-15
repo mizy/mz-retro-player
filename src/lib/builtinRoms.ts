@@ -13,6 +13,8 @@ export interface BuiltinRom {
   file: string;
   size: number;
   sha256: string;
+  /** 真实游戏画面封面；旧 manifest 或加载失败时由前端程序化图回退。 */
+  cover?: string;
   author: string;
   license: string;
   sourceUrl: string;
@@ -69,6 +71,17 @@ function normalizeBuiltinRom(value: unknown): BuiltinRom | null {
     return null;
   }
   if (!isSafeRelativeFile(record.file as string)) return null;
+  let cover: string | undefined;
+  if (typeof record.cover === "string" && record.cover.trim() !== "") {
+    const normalizedCover = record.cover.replaceAll("\\", "/");
+    if (
+      isSafeRelativeFile(normalizedCover) &&
+      normalizedCover.startsWith("covers/") &&
+      normalizedCover.endsWith(".webp")
+    ) {
+      cover = normalizedCover;
+    }
+  }
 
   return {
     id: record.id as string,
@@ -77,6 +90,7 @@ function normalizeBuiltinRom(value: unknown): BuiltinRom | null {
     file: record.file as string,
     size: record.size,
     sha256: record.sha256,
+    cover,
     author: record.author as string,
     license: record.license as string,
     sourceUrl: record.sourceUrl as string,
@@ -125,6 +139,10 @@ export function loadBuiltinRoms(): Promise<BuiltinRom[]> {
 
 export function romFileUrl(rom: BuiltinRom): string {
   return `${BASE_URL}roms/${rom.file.replace(/^\/+/, "")}`;
+}
+
+export function romCoverUrl(rom: BuiltinRom): string {
+  return rom.cover ? `${BASE_URL}roms/${rom.cover.replace(/^\/+/, "")}` : "";
 }
 
 /** 许可证链接可以是外部 URL，也可以是 `public/roms/licenses/` 下的相对路径。 */

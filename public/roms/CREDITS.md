@@ -4,7 +4,7 @@
 不包含任何商业游戏、盗版 ROM、来源不明或授权不清的 fan game。
 
 所有文件均为作者发布的原始二进制（未修改游戏内容），仅按平台重命名了扩展名 / 文件名。
-`manifest.json` 记录了每个文件的 SHA256；`node scripts/check-builtin-roms.mjs` 会校验大小、哈希与许可证字段。
+`manifest.json` 记录了每个文件的 SHA256 与封面路径；`node scripts/check-builtin-roms.mjs` 会校验大小、哈希、许可证字段与封面文件。
 
 > 商业游戏（NES / SNES / GB / GBA / MD 等）请自行导入你合法拥有或有权使用的 dump。本仓库不提供、也不下载商业 ROM。
 
@@ -21,6 +21,12 @@
 | Miniplanets (REMIX) | MD | Javier Degirolmo (Sik) | zlib | <https://github.com/sikthehedgehog/miniplanets> |
 | Dragon's Castle | MD | Javier Degirolmo (Sik) | zlib | <https://github.com/sikthehedgehog/dragon> |
 | Old Towers | MD | RetroSouls（Denis Grachev；音乐 Oleg Nikitin） | CC BY-NC-SA 4.0 | <https://retrosouls.itch.io/old-towers> |
+| openNES Snake | NES | Sebastian Dine | zlib | <https://github.com/sebastiandine/openNES-Snake> |
+| Libbet and the Magic Floor | GB | Damian Yerrick (PinoBatch)；原作 Martin Korth | zlib | <https://github.com/pinobatch/libbet> |
+| Flooder | GBC | Obalfour | MIT | <https://github.com/Obalfour/Flooder> |
+| Solar Guard | GBA | Deft Spade | GPL-3.0（含 CC BY / OGA-BY 素材） | <https://github.com/Deft-Spade/Solar-Guard> |
+| Super Sky Fury | SNES | Naveed Farbakhsh | MIT | <https://github.com/naveedster/super-sky-fury> |
+| Tank Battle | MD | Luis Montes | MIT | <https://github.com/monteslu/retro-homebrew-games> |
 
 ## SHA256 校验值
 
@@ -38,6 +44,12 @@
 | Miniplanets (REMIX) | `e8aee1b9fedca87b638a7624709d7f6e1a2aff8a5222083346d1cd63963acbe7` |
 | Dragon's Castle | `c44c1d349ac7835b9a410ef3f58e9800897726c72be646208cf62dc9c8e0b975` |
 | Old Towers | `39cd650d9225785e9c93d3beb8ba95334eb16077ab930cbfe5f75d9999991576` |
+| openNES Snake | `71792a9b4e4db52fb60df4633400301fac8f244f802b88d336b58e079c75acc7` |
+| Libbet and the Magic Floor | `3607412031c8287cf878299ce96e581e85b852dde703806343b95576fa3ff1a9` |
+| Flooder | `2b93dd9e623678e1c5c33b942a9a5621529d9073be854b32c9f59af8b70b5292` |
+| Solar Guard | `cfd07990e0fa05611fb36b3230d68cea4b65ae11482e822b5b6f97a32a8b88b0` |
+| Super Sky Fury | `199481f170a7c291e7313af6b56526382c8941f6f80f3840b7687f61f0c42ecf` |
+| Tank Battle | `0cdb580a87c88e6f81248253f8a2a549d41ded5632344c656b8b5ff8e06caff6` |
 
 ## 逐项说明
 
@@ -102,6 +114,53 @@
 - 许可证：Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International。
 - 作者发布页：<https://retrosouls.itch.io/old-towers>。
 - 本仓库仅作非商业分发；如再分发请保留署名并以相同许可证共享。
+
+### openNES Snake
+
+- 版权：Copyright (c) 2016–2017 Sebastian Dine。
+- 许可证：zlib License；完整文本见 [`licenses/opennes-snake.txt`](./licenses/opennes-snake.txt)。
+- 官方发布：<https://github.com/sebastiandine/openNES-Snake/releases/tag/v1.0.9>。
+- 分发的是官方 `openNES-Snake-1.0.9.nes`，仅重命名为 `opennes-snake.nes`，未修改游戏内容。
+
+### Libbet and the Magic Floor
+
+- 版权：Copyright 2002, 2012 Martin Korth；Copyright 2018, 2024 Damian Yerrick。
+- 许可证：zlib License；完整文本见 [`licenses/libbet.txt`](./licenses/libbet.txt)。
+- 官方发布：<https://github.com/pinobatch/libbet/releases/tag/v0.08>。
+- 这是 Martin Korth《Magic Floor》的 Game Boy 开放移植，分发的是作者发布的 `libbet.gb`。
+
+### Flooder
+
+- 版权：Copyright (c) 2022 Obalfour。
+- 许可证：MIT License；完整文本见 [`licenses/flooder.txt`](./licenses/flooder.txt)。
+- 官方源码与二进制：<https://github.com/Obalfour/Flooder>。
+- 分发的是仓库 `rom/flooder.gb`（作者以 GBC 模式构建），未修改。
+
+### Solar Guard
+
+- 版权：Copyright (C) 2021 Deft Spade。
+- 许可证：GNU GPL v3.0；完整文本见 [`licenses/solar-guard.txt`](./licenses/solar-guard.txt)。
+- 官方发布：<https://github.com/Deft-Spade/Solar-Guard/releases/tag/GBA-JAM-2021>。
+- 游戏原创代码与素材按 GPL-3.0 发布；部分 Open Game Art / NASA 素材按 CC BY / CC BY-SA / CC0 / OGA-BY / 公有领域使用。署名与许可证汇总见 [`licenses/solar-guard-notices.txt`](./licenses/solar-guard-notices.txt)，逐项原文见上游仓库的 `Art Acknowledgments` 目录。
+- 分发的是官方 GBA Jam 2021 二进制，未修改；对应源码可由 `sourceUrl` 获取。
+
+### Super Sky Fury
+
+- 版权：Copyright (c) 2026 Naveed Farbakhsh。
+- 许可证：MIT License；完整文本见 [`licenses/super-sky-fury.txt`](./licenses/super-sky-fury.txt)。
+- 官方发布：<https://github.com/naveedster/super-sky-fury/releases/tag/v2.0>。
+- 图形、音乐与代码均由仓库内生成脚本和源文件产出，按 MIT 发布；分发的是官方 v2.0 `.sfc`，未修改。
+
+### Tank Battle
+
+- 版权：Copyright (c) 2026 Luis Montes。
+- 许可证：MIT License；该游戏的目录 README 明确标注 MIT；完整文本见 [`licenses/tank-battle.txt`](./licenses/tank-battle.txt)。
+- 官方源码与发布：<https://github.com/monteslu/retro-homebrew-games/releases/tag/build-26>。
+- 分发的是官方 `tank-battle.bin`，未修改。
+
+## 封面
+
+每款内置 ROM 的封面位于 `public/roms/covers/<id>.webp`，由本地 preview 中的 EmulatorJS 核心实际运行对应 ROM 后捕获（标题页或开场数秒），统一导出为 640×400 WebP。封面只使用对应 ROM 自身的游戏画面，没有加入商业游戏截图或来源不明的美术；如封面加载失败，前端会回退到原来的程序化平台图。
 
 ## 再分发说明
 

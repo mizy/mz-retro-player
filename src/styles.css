@@ -926,11 +926,27 @@ button {
 .featured-card__art {
   position: relative;
   overflow: hidden;
-  aspect-ratio: 16 / 7.2;
+  aspect-ratio: 16 / 10;
   background:
     radial-gradient(120% 130% at 80% 0%, rgba(255, 255, 255, 0.2), transparent 52%),
     linear-gradient(135deg, var(--card-a), var(--card-b));
   isolation: isolate;
+}
+
+.featured-card__cover,
+.rom-card__cover {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.featured-card__art.has-cover .featured-card__mark,
+.rom-card__art.has-cover .rom-card__mark {
+  display: none;
 }
 
 .featured-card__scanlines {
@@ -1240,7 +1256,7 @@ button {
 .rom-card__art {
   position: relative;
   overflow: hidden;
-  aspect-ratio: 16 / 8.4;
+  aspect-ratio: 16 / 10;
   background:
     radial-gradient(120% 130% at 80% 0%, rgba(255, 255, 255, 0.2), transparent 52%),
     linear-gradient(135deg, var(--card-a), var(--card-b));

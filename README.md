@@ -33,7 +33,7 @@ pnpm preview
 `pnpm build` 会先执行内置 ROM 校验（`check-builtin-roms.mjs`），再跑 `tsc --noEmit`，最后产出 `dist/`（包含 `sw.js`、Web App Manifest 和 `roms/`）。只想快速校验内置 ROM 或类型：
 
 ```bash
-pnpm check:builtin   # 文件存在、大小、SHA256、许可证字段、总大小
+pnpm check:builtin   # 文件存在、大小、SHA256、许可证字段、封面、总大小
 pnpm verify          # check:builtin + tsc --noEmit
 ```
 
@@ -61,14 +61,22 @@ pnpm verify          # check:builtin + tsc --noEmit
 | Miniplanets (REMIX) | MD | Javier Degirolmo (Sik) | zlib | <https://github.com/sikthehedgehog/miniplanets> |
 | Dragon's Castle | MD | Javier Degirolmo (Sik) | zlib | <https://github.com/sikthehedgehog/dragon> |
 | Old Towers | MD | RetroSouls（Denis Grachev；音乐 Oleg Nikitin） | CC BY-NC-SA 4.0 | <https://retrosouls.itch.io/old-towers> |
+| openNES Snake | NES | Sebastian Dine | zlib | <https://github.com/sebastiandine/openNES-Snake> |
+| Libbet and the Magic Floor | GB | Damian Yerrick (PinoBatch)；原作 Martin Korth | zlib | <https://github.com/pinobatch/libbet> |
+| Flooder | GBC | Obalfour | MIT | <https://github.com/Obalfour/Flooder> |
+| Solar Guard | GBA | Deft Spade | GPL-3.0（含 CC BY / OGA-BY 素材） | <https://github.com/Deft-Spade/Solar-Guard> |
+| Super Sky Fury | SNES | Naveed Farbakhsh | MIT | <https://github.com/naveedster/super-sky-fury> |
+| Tank Battle | MD | Luis Montes | MIT | <https://github.com/monteslu/retro-homebrew-games> |
 
 逐款作者、官方发布链接、许可证说明与 SHA256 见 [`public/roms/CREDITS.md`](./public/roms/CREDITS.md)；机器可读清单位于 [`public/roms/manifest.json`](./public/roms/manifest.json)。
+
+每款内置 ROM 在 manifest 中都有 `cover` 字段，指向 `public/roms/covers/<id>.webp`。封面由本地 preview + EmulatorJS 实际运行对应 ROM 后捕获标题页或开场画面，统一为 640×400 WebP；图片加载失败时，精选卡片和卡带架会回退到原来的程序化平台图。
 
 ### 授权说明
 
 - 仓库只分发**公有领域、CC0、开源许可证或作者明确允许再分发**的免费 homebrew ROM，并保留原作者署名与许可证说明。
 - 不包含商业游戏、盗版 ROM、来源不明或授权不清的 fan game。无法核对来源或许可证的条目会直接从 manifest 与 CREDITS 中移除。
-- `pnpm check:builtin` 会逐款校验文件存在、大小、SHA256，以及作者 / 许可证 / 来源 URL / 许可证链接字段；任一缺失或哈希不一致都会非零退出，`pnpm build` 因此失败。
+- `pnpm check:builtin` 会逐款校验文件存在、大小、SHA256、作者 / 许可证 / 来源 URL / 许可证链接，以及 `covers/<id>.webp` 是否存在、路径合法且体积不超过 180 KiB；任一缺失或哈希不一致都会非零退出，`pnpm build` 因此失败。
 - **仓库只分发明确授权的免费 ROM，商业游戏请自行导入合法 dump。** 本仓库不提供、也不下载商业 ROM 或 BIOS。
 
 ### 离线策略
@@ -223,6 +231,7 @@ mz-retro-player/
 │   └── roms/                  # 内置精选：manifest、CREDITS、许可证、ROM 文件
 │       ├── manifest.json
 │       ├── CREDITS.md
+│       ├── covers/            # 由实际模拟器画面捕获的 640×400 WebP 封面
 │       └── licenses/
 ├── src/
 │   ├── main.ts                # 导入、列表、容量、帮助、启动播放器
@@ -259,7 +268,7 @@ mz-retro-player/
 
 ---
 
-## 验证结果（2026-12-07）
+## 验证结果
 
 > 验证脚本使用 `playwright-core`。如果本机没有可用的 Chromium，先执行 `pnpm exec playwright-core install chromium`。
 
@@ -339,6 +348,16 @@ BASE_URL=http://127.0.0.1:5173/ TEST_ROM=tmp/test-roms/nestest.nes \
 - PWA 可安装性（Chrome CDP `Page.getInstallabilityErrors`）：无错误
 - 子路径 `BASE_PATH=/mz-retro-player/` 构建下 `roms/*` 与资源路径可访问；320 / 360 / 390px 移动端无横向溢出，精选卡可横向滚动：通过
 - CDN 运行时缓存条目：`loader.js`、`emulator.min.js`、`emulator.min.css`、`zh-CN.json`、`version.json`、核心报告、`fceumm-legacy-wasm.data`、`extract7z.js`
+
+### 6. 内置 ROM 封面与新增清单（2026-12-14）
+
+- `pnpm check:builtin`：15 款 ROM 全部通过；平台覆盖 NES×3、GB×4（含 GBC）、GBA×2、SNES×2、MD×4；总大小 10.12 MiB，低于 20 MiB 上限。
+- `pnpm verify`：通过（内置 ROM 校验 + `tsc --noEmit`）。
+- `pnpm build`：通过，`dist/roms/covers/` 与所有新增 ROM / 许可证均进入构建产物。
+- `BASE_URL=http://127.0.0.1:4180/ pnpm smoke`：通过，控制台无错误。
+- `BASE_URL=http://127.0.0.1:4180/ pnpm feature-check`：暂停 / 继续、快进、音量、截图、`.state` 导出导入、删除均通过；仅有无头浏览器 Wake Lock 权限拒绝日志。
+- 构建产物浏览器检查：15 张精选卡全部显示 640×400 真实封面，`has-cover` 生效且保留程序化 fallback DOM；加入卡带架后普通卡片同样显示封面；无 console error。封面截图位于 `tmp/accept/builtin-covers-home.png` 与 `tmp/accept/builtin-covers-player.png`（临时验收产物，未纳入版本库）。
+- 通过在构建产物点击「开始玩」启动新增的 openNES Snake，NES 核心正常启动，无 console error；6 款新增 ROM 也已在本地 EmulatorJS 核心中逐款完成首次启动与画面捕获。
 
 ### 仍未验证 / 已知边界
 

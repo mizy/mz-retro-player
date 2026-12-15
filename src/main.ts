@@ -19,6 +19,7 @@ import {
 import {
   fetchBuiltinRomBlob,
   loadBuiltinRoms,
+  romCoverUrl,
   romFileName,
   romLicenseUrl,
   type BuiltinRom,
@@ -82,6 +83,27 @@ function renderPlatformStrip(): void {
   for (const platform of PLATFORM_ORDER) strip.appendChild(platformPill(platform));
 }
 
+function appendCover(art: HTMLElement, rom: BuiltinRom, className: string): void {
+  if (!rom.cover) return;
+  const cover = make("img", className) as HTMLImageElement;
+  cover.src = romCoverUrl(rom);
+  cover.alt = `${rom.title} 游戏画面`;
+  cover.loading = "lazy";
+  cover.decoding = "async";
+  cover.addEventListener("error", () => {
+    cover.remove();
+    art.classList.remove("has-cover");
+  });
+  art.classList.add("has-cover");
+  art.prepend(cover);
+}
+
+function builtinForCard(rom: RomMeta): BuiltinRom | undefined {
+  return builtinRoms.find(
+    (item) => item.id === rom.builtinId || item.sha256 === rom.builtinSha256,
+  );
+}
+
 function renderCard(rom: RomMeta): HTMLElement {
   const info = PLATFORMS[rom.platform];
   const article = make("article", `rom-card rom-card--${rom.platform}`);
@@ -96,6 +118,8 @@ function renderCard(rom: RomMeta): HTMLElement {
   main.addEventListener("click", () => launchRom(rom));
 
   const art = make("div", "rom-card__art");
+  const builtin = builtinForCard(rom);
+  if (builtin?.cover) appendCover(art, builtin, "rom-card__cover");
   const scan = make("span", "rom-card__scanlines");
   const mark = make("span", "rom-card__mark", info.mark);
   const badge = make("span", "rom-card__badge", info.short);
@@ -167,6 +191,7 @@ function renderFeaturedCard(rom: BuiltinRom): HTMLElement {
   article.style.setProperty("--card-ink", info.colors.ink);
 
   const art = make("div", "featured-card__art");
+  if (rom.cover) appendCover(art, rom, "featured-card__cover");
   const scan = make("span", "featured-card__scanlines");
   const mark = make("span", "featured-card__mark", info.mark);
   const badge = make("span", "featured-card__badge", info.short);

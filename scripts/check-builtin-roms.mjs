@@ -10,6 +10,7 @@
  *   - manifest 存在且可解析
  *   - 必填字段齐全且非空（含作者、许可证、来源 URL、许可证链接、SHA256）
  *   - platform / file 路径合法且文件存在，扩展名与平台一致
+ *   - cover 位于 covers/ 下、为 WebP 且文件存在、体积合理
  *   - size 与 sha256 和实际文件一致
  *   - id / file / sha256 / licenseUrl 不重复且合法
  *   - CREDITS.md 记录每款 ROM 的标题与 SHA256
@@ -30,11 +31,13 @@ const manifestPath = resolve(
 );
 const romRoot = dirname(manifestPath);
 const MAX_TOTAL_BYTES = 20 * 1024 * 1024;
+const MAX_COVER_BYTES = 180 * 1024;
 const REQUIRED_FIELDS = [
   "id",
   "title",
   "platform",
   "file",
+  "cover",
   "size",
   "sha256",
   "author",
@@ -169,6 +172,39 @@ for (const [index, rom] of roms.entries()) {
     !/^https?:\/\//i.test(rom.downloadUrl)
   ) {
     fail(`${label}: downloadUrl 必须是 http(s) URL`);
+  }
+
+  if (typeof rom.cover === "string" && rom.cover.trim() !== "") {
+    const normalizedCover = rom.cover.replaceAll("\\", "/");
+    if (
+      normalizedCover.startsWith("/") ||
+      normalizedCover.split("/").includes("..") ||
+      normalizedCover.includes("\0") ||
+      !normalizedCover.startsWith("covers/") ||
+      !normalizedCover.toLowerCase().endsWith(".webp")
+    ) {
+      fail(`${label}: cover 必须是 roms/covers/ 下的 .webp 相对路径`);
+    } else {
+      const coverPath = resolve(romRoot, normalizedCover);
+      if (!coverPath.startsWith(romRoot + sep)) {
+        fail(`${label}: cover 解析后逃出了 roms 目录`);
+      } else {
+        try {
+          const coverInfo = await stat(coverPath);
+          if (!coverInfo.isFile()) {
+            fail(`${label}: cover 不是普通文件（${normalizedCover}）`);
+          } else if (coverInfo.size === 0) {
+            fail(`${label}: cover 是空文件（${normalizedCover}）`);
+          } else if (coverInfo.size > MAX_COVER_BYTES) {
+            fail(
+              `${label}: cover 体积 ${formatBytes(coverInfo.size)} 超过上限 ${formatBytes(MAX_COVER_BYTES)}`,
+            );
+          }
+        } catch {
+          fail(`${label}: cover 文件不存在（${normalizedCover}）`);
+        }
+      }
+    }
   }
 
   if (typeof rom.platform === "string") {

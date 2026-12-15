@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-08",
+  "generatedAt": "2026-12-14",
   "licensePolicy": "Only public-domain, CC0, or clearly redistributable open-source homebrew ROMs are bundled. Commercial ROMs are never included.",
-  "totalSize": 4016548,
+  "totalSize": 10607676,
   "roms": [
     {
       "id": "nova-the-squirrel",
@@ -16,7 +16,8 @@
       "sourceUrl": "https://github.com/NovaSquirrel/NovaTheSquirrel",
       "downloadUrl": "https://github.com/NovaSquirrel/NovaTheSquirrel/releases/download/v1.0.6a/nova.nes",
       "licenseUrl": "https://github.com/NovaSquirrel/NovaTheSquirrel/blob/master/LICENSE.txt",
-      "description": "开源的 NES 解谜平台游戏：扮演能复制敌人能力的松鼠 Nova，闯过充满机关与隐藏道路的关卡。"
+      "description": "开源的 NES 解谜平台游戏：扮演能复制敌人能力的松鼠 Nova，闯过充满机关与隐藏道路的关卡。",
+      "cover": "covers/nova-the-squirrel.webp"
     },
     {
       "id": "robotfindskitten-nes",
@@ -30,7 +31,8 @@
       "sourceUrl": "https://github.com/pinobatch/rfk-nes",
       "downloadUrl": "https://github.com/pinobatch/rfk-nes/releases/download/v0.10/robotfindskitten.nes",
       "licenseUrl": "https://github.com/pinobatch/rfk-nes/blob/master/LICENSE",
-      "description": "经典「禅意模拟」的 NES 移植：操控机器人，在满屏奇怪物件里找出那只小猫。"
+      "description": "经典「禅意模拟」的 NES 移植：操控机器人，在满屏奇怪物件里找出那只小猫。",
+      "cover": "covers/robotfindskitten-nes.webp"
     },
     {
       "id": "tobu-tobu-girl",
@@ -44,7 +46,8 @@
       "sourceUrl": "https://github.com/SimonLarsen/tobutobugirl",
       "downloadUrl": "https://hh3.gbdev.io/static/database-gb/entries/tobutobugirl/tobu.gb",
       "licenseUrl": "https://github.com/SimonLarsen/tobutobugirl/blob/master/LICENSE",
-      "description": "街机式 Game Boy 平台游戏：追逐被吹上天的猫，用跳跃、冲刺和拍打手臂在限时内救回它。"
+      "description": "街机式 Game Boy 平台游戏：追逐被吹上天的猫，用跳跃、冲刺和拍打手臂在限时内救回它。",
+      "cover": "covers/tobu-tobu-girl.webp"
     },
     {
       "id": "ucity",
@@ -58,7 +61,8 @@
       "sourceUrl": "https://codeberg.org/SkyLyrac/ucity",
       "downloadUrl": "https://codeberg.org/SkyLyrac/ucity/releases/download/v1.3/ucity.gbc",
       "licenseUrl": "https://codeberg.org/SkyLyrac/ucity/src/branch/master/readme.rst",
-      "description": "Game Boy Color 上的开源城市建造游戏：规划道路、住宅与公共设施，看小城慢慢长大。"
+      "description": "Game Boy Color 上的开源城市建造游戏：规划道路、住宅与公共设施，看小城慢慢长大。",
+      "cover": "covers/ucity.webp"
     },
     {
       "id": "anguna",
@@ -72,7 +76,8 @@
       "sourceUrl": "http://www.tolberts.net/anguna",
       "downloadUrl": "https://github.com/retrobrews/gba-games/raw/master/anguna.gba",
       "licenseUrl": "licenses/anguna.txt",
-      "description": "GBA 动作冒险：探索地牢、击败敌人、收集道具，一路推进拯救世界。作者允许自由分发二进制 ROM。"
+      "description": "GBA 动作冒险：探索地牢、击败敌人、收集道具，一路推进拯救世界。作者允许自由分发二进制 ROM。",
+      "cover": "covers/anguna.webp"
     },
     {
       "id": "horizontal-shooter",
@@ -86,7 +91,8 @@
       "sourceUrl": "https://github.com/undisbeliever/horizontal-shooter",
       "downloadUrl": "https://github.com/undisbeliever/horizontal-shooter/releases/download/v1.1/horizontal-shooter-v1.1.zip",
       "licenseUrl": "https://github.com/undisbeliever/horizontal-shooter/blob/master/LICENSE",
-      "description": "基于 UnTech 引擎的 SNES 横版射击小游戏，方向键移动、B 键射击。"
+      "description": "基于 UnTech 引擎的 SNES 横版射击小游戏，方向键移动、B 键射击。",
+      "cover": "covers/horizontal-shooter.webp"
     },
     {
       "id": "miniplanets",
@@ -100,7 +106,8 @@
       "sourceUrl": "https://github.com/sikthehedgehog/miniplanets",
       "downloadUrl": "https://github.com/sikthehedgehog/miniplanets",
       "licenseUrl": "https://github.com/sikthehedgehog/miniplanets/blob/master/LICENSE.txt",
-      "description": "Mega Drive 上的立体小行星平台游戏：绕着迷你星球跑跳，收集钥匙拯救 Qisha 的孩子们。"
+      "description": "Mega Drive 上的立体小行星平台游戏：绕着迷你星球跑跳，收集钥匙拯救 Qisha 的孩子们。",
+      "cover": "covers/miniplanets.webp"
     },
     {
       "id": "dragons-castle",
@@ -114,7 +121,8 @@
       "sourceUrl": "https://github.com/sikthehedgehog/dragon",
       "downloadUrl": "https://github.com/sikthehedgehog/dragon/raw/master/witch.bin",
       "licenseUrl": "https://github.com/sikthehedgehog/dragon/blob/master/LICENSE",
-      "description": "Mega Drive 动作平台游戏：女巫 Merlina 闯入龙之城堡，用魔法与攻击讨伐恶龙。"
+      "description": "Mega Drive 动作平台游戏：女巫 Merlina 闯入龙之城堡，用魔法与攻击讨伐恶龙。",
+      "cover": "covers/dragons-castle.webp"
     },
     {
       "id": "old-towers",
@@ -128,7 +136,98 @@
       "sourceUrl": "https://retrosouls.itch.io/old-towers",
       "downloadUrl": "https://github.com/retrobrews/md-games/raw/master/oldtowers.bin",
       "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-      "description": "Mega Drive 陷阱攀爬游戏：在不断向上翻涌的塔里闪避尖刺、切换角色，尽可能爬得更高。"
+      "description": "Mega Drive 陷阱攀爬游戏：在不断向上翻涌的塔里闪避尖刺、切换角色，尽可能爬得更高。",
+      "cover": "covers/old-towers.webp"
+    },
+    {
+      "id": "opennes-snake",
+      "title": "openNES Snake",
+      "platform": "nes",
+      "file": "nes/opennes-snake.nes",
+      "size": 24592,
+      "sha256": "71792a9b4e4db52fb60df4633400301fac8f244f802b88d336b58e079c75acc7",
+      "cover": "covers/opennes-snake.webp",
+      "author": "Sebastian Dine",
+      "license": "zlib",
+      "sourceUrl": "https://github.com/sebastiandine/openNES-Snake",
+      "downloadUrl": "https://github.com/sebastiandine/openNES-Snake/releases/download/v1.0.9/openNES-Snake-1.0.9.nes",
+      "licenseUrl": "licenses/opennes-snake.txt",
+      "description": "开源的 NES 贪吃蛇复刻：用方向键移动，吃掉食物并避免撞墙或咬到自己。"
+    },
+    {
+      "id": "libbet",
+      "title": "Libbet and the Magic Floor",
+      "platform": "gb",
+      "file": "gb/libbet.gb",
+      "size": 32768,
+      "sha256": "3607412031c8287cf878299ce96e581e85b852dde703806343b95576fa3ff1a9",
+      "cover": "covers/libbet.webp",
+      "author": "Damian Yerrick (PinoBatch); original game by Martin Korth",
+      "license": "zlib",
+      "sourceUrl": "https://github.com/pinobatch/libbet",
+      "downloadUrl": "https://github.com/pinobatch/libbet/releases/download/v0.08/libbet.gb",
+      "licenseUrl": "licenses/libbet.txt",
+      "description": "Game Boy 方块解谜：把地板翻成同一颜色并清空每一层，来自 Magic Floor 的开放移植。"
+    },
+    {
+      "id": "flooder",
+      "title": "Flooder",
+      "platform": "gb",
+      "file": "gb/flooder.gb",
+      "size": 32768,
+      "sha256": "2b93dd9e623678e1c5c33b942a9a5621529d9073be854b32c9f59af8b70b5292",
+      "cover": "covers/flooder.webp",
+      "author": "Obalfour",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/Obalfour/Flooder",
+      "downloadUrl": "https://raw.githubusercontent.com/Obalfour/Flooder/main/rom/flooder.gb",
+      "licenseUrl": "licenses/flooder.txt",
+      "description": "Game Boy Color 洪水填充解谜：从左上角开始换色，用有限步数把整块棋盘染成同色。"
+    },
+    {
+      "id": "solar-guard",
+      "title": "Solar Guard",
+      "platform": "gba",
+      "file": "gba/solar-guard.gba",
+      "size": 4272776,
+      "sha256": "cfd07990e0fa05611fb36b3230d68cea4b65ae11482e822b5b6f97a32a8b88b0",
+      "cover": "covers/solar-guard.webp",
+      "author": "Deft Spade",
+      "license": "GPL-3.0",
+      "sourceUrl": "https://github.com/Deft-Spade/Solar-Guard",
+      "downloadUrl": "https://github.com/Deft-Spade/Solar-Guard/releases/download/GBA-JAM-2021/Solar_Guard_GBA_JAM_2021.gba",
+      "licenseUrl": "licenses/solar-guard.txt",
+      "description": "GBA 太空射击：驾驶战机穿越太阳系执行任务，躲避弹幕并击破敌人。"
+    },
+    {
+      "id": "super-sky-fury",
+      "title": "Super Sky Fury",
+      "platform": "snes",
+      "file": "snes/super-sky-fury.sfc",
+      "size": 2097152,
+      "sha256": "199481f170a7c291e7313af6b56526382c8941f6f80f3840b7687f61f0c42ecf",
+      "cover": "covers/super-sky-fury.webp",
+      "author": "Naveed Farbakhsh",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/naveedster/super-sky-fury",
+      "downloadUrl": "https://github.com/naveedster/super-sky-fury/releases/download/v2.0/super_sky_fury_v2_0.sfc",
+      "licenseUrl": "licenses/super-sky-fury.txt",
+      "description": "SNES Mode 7 空战射击：驾驶战机穿越海洋、沙漠、极地与夜袭关卡，追击巨型要塞。"
+    },
+    {
+      "id": "tank-battle",
+      "title": "Tank Battle",
+      "platform": "md",
+      "file": "md/tank-battle.bin",
+      "size": 131072,
+      "sha256": "0cdb580a87c88e6f81248253f8a2a549d41ded5632344c656b8b5ff8e06caff6",
+      "cover": "covers/tank-battle.webp",
+      "author": "Luis Montes",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/monteslu/retro-homebrew-games",
+      "downloadUrl": "https://github.com/monteslu/retro-homebrew-games/releases/download/build-26/tank-battle.bin",
+      "licenseUrl": "licenses/tank-battle.txt",
+      "description": "Mega Drive 俯视角坦克对战：与 AI 或本地双人竞技，先拿下 5 次击毁。"
     }
   ]
 }
