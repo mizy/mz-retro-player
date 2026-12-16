@@ -33,30 +33,35 @@ page.on("console", (message) => {
 page.on("pageerror", (error) => consoleErrors.push(String(error)));
 
 await page.goto(baseUrl, { waitUntil: "networkidle" });
-await page.locator("#empty-state").waitFor({ state: "visible" });
-const emptyShot = resolve(screenshotDir, "01-empty.png");
-await page.screenshot({ path: emptyShot, fullPage: true });
+await page.locator("#featured-view").waitFor({ state: "visible" });
+await page.locator(".featured-card").first().waitFor({ state: "visible" });
+const homeShot = resolve(screenshotDir, "01-home.png");
+await page.screenshot({ path: homeShot, fullPage: true });
 
-const emptyTitle = await page.locator("#empty-title").innerText();
-const platformCount = await page.locator("#platform-strip .platform-pill").count();
-if (platformCount !== 6) throw new Error(`expected 6 platform pills, got ${platformCount}`);
+const homeTitle = await page.locator("#home-title").innerText();
+const featuredCount = await page.locator("#featured-view .featured-card").count();
+if (featuredCount < 1) throw new Error(`expected built-in cards, got ${featuredCount}`);
+const filterCount = await page.locator("#platform-filters .filter-chip").count();
+if (filterCount !== 6) throw new Error(`expected 6 platform filters, got ${filterCount}`);
 
 await page.setInputFiles("#file-input", [nesFixture, gbaFixture]);
-await page.locator("#library-view").waitFor({ state: "visible", timeout: 15_000 });
 await page.locator(".rom-card").first().waitFor({ state: "visible" });
 await page.waitForFunction(
   () => document.querySelectorAll(".rom-card").length === 2,
   undefined,
   { timeout: 15_000 },
 );
+await page.waitForFunction(
+  () => document.querySelector("#storage-usage")?.textContent !== "统计中…",
+  undefined,
+  { timeout: 15_000 },
+).catch(() => {});
 await page.waitForTimeout(500);
 
 const cards = await page.locator(".rom-card").evaluateAll((elements) =>
   elements.map((element) => ({
     title: element.querySelector(".rom-card__title")?.textContent?.trim() || "",
     platform: element.querySelector(".platform-chip")?.textContent?.trim() || "",
-    file: element.querySelector(".rom-card__file")?.textContent?.trim() || "",
-    meta: element.querySelector(".rom-card__meta")?.textContent?.trim() || "",
   })),
 );
 const countLabel = await page.locator("#rom-count").innerText();
@@ -77,13 +82,14 @@ if (!cards.some((card) => card.platform === "GBA")) {
 
 const result = {
   baseUrl,
-  emptyTitle,
-  platformPills: platformCount,
+  homeTitle,
+  featuredCount,
+  platformFilters: filterCount,
   countLabel,
   librarySize,
   usage,
   cards,
-  screenshots: { empty: emptyShot, library: libraryShot },
+  screenshots: { home: homeShot, library: libraryShot },
   consoleErrors,
 };
 console.log(JSON.stringify(result, null, 2));

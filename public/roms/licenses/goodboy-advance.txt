@@ -1,0 +1,19 @@
+Goodboy Advance
+===============
+
+Authors: Jeremy Clarke (exelotl) and hot_pengu
+
+Official pages:
+  https://www.gbadev.org/demos.php?showinfo=1486
+  https://goodboygalaxy.itch.io/goodboyadvance
+
+Source code:
+  https://github.com/exelotl/goodboy-advance
+
+Goodboy Advance was released for free as a Ludum Dare 43 game, with its source
+code published by the authors. The source repository does not include a
+separate formal license file; this notice records the real source and the
+freeware release status.
+
+The bundled file is the unmodified `goodBoyAdv.gba` from the authors' gbadev.org
+release archive.

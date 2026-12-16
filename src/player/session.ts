@@ -271,7 +271,7 @@ async function loadStateFromFile(file: File): Promise<void> {
   try {
     const buffer = await file.arrayBuffer();
     await request("import-state", buffer, 25_000);
-    toast("存档已载入（需与当前 ROM / 核心匹配）", "success");
+    toast("存档已载入（需与当前游戏匹配）", "success");
     setStatus("已载入存档");
   } catch (error) {
     toast(error instanceof Error ? error.message : "读档失败", "error");
@@ -522,7 +522,7 @@ function bindButtons(): void {
     const session = active;
     if (!session) return;
     childReady = false;
-    showLoading("正在重试…", "重新向 EmulatorJS CDN 请求核心");
+    showLoading("正在重试…", "重新加载模拟器");
     elements.frame.src = playerFrameUrl(session.meta, true);
     armBootTimer();
   });
@@ -560,9 +560,7 @@ function armBootTimer(): void {
   if (bootTimer) window.clearTimeout(bootTimer);
   bootTimer = window.setTimeout(() => {
     if (!active) return;
-    showError(
-      "核心在 90 秒内没有启动。常见原因：网络无法访问 cdn.emulatorjs.org、浏览器扩展拦截、或核心被 CSP 阻止。",
-    );
+    showError("模拟器加载超时。请检查网络后重试。");
   }, FRAME_TIMEOUT_MS);
 }
 
@@ -588,7 +586,7 @@ export function openPlayer(rom: RomMeta | BuiltinRom, callbacks: SessionCallback
   paused = false;
 
   elements.title.textContent = meta.title;
-  elements.platform.textContent = `${platform.short} · ${platform.note}`;
+  elements.platform.textContent = platform.short;
   elements.platform.className = `platform-chip platform-chip--${platform.id}`;
   elements.overlay.hidden = false;
   elements.overlay.dataset.platform = platform.id;
@@ -597,8 +595,8 @@ export function openPlayer(rom: RomMeta | BuiltinRom, callbacks: SessionCallback
   updateFastForwardUi();
   updateMuteUi();
   elements.volume.value = String(Math.round((muted ? 0 : volume) * 100));
-  setStatus("连接 EmulatorJS…");
-  showLoading("正在加载模拟器…", "首次运行需要联网下载 EmulatorJS 核心；之后的缓存可离线使用");
+  setStatus("正在连接…");
+  showLoading("正在加载游戏…", "首次运行需要联网加载模拟器；之后可离线使用");
   armBootTimer();
 
   // 必须在点击手势内同步请求全屏；失败也不影响窗口内运行。
@@ -610,7 +608,7 @@ export function openPlayer(rom: RomMeta | BuiltinRom, callbacks: SessionCallback
     "load",
     () => {
       if (!active) return;
-      setStatus("模拟器页面已载入");
+      setStatus("已载入");
     },
     { once: true },
   );
@@ -620,7 +618,7 @@ export async function closePlayer(): Promise<void> {
   const session = active;
   if (!session || closing) return;
   closing = true;
-  setStatus("正在保存 SRAM…");
+  setStatus("正在保存…");
   if (childReady) {
     try {
       await request("flush-sram", undefined, 2500);

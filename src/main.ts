@@ -21,10 +21,9 @@ import {
   loadBuiltinRoms,
   romCoverUrl,
   romFileName,
-  romLicenseUrl,
   type BuiltinRom,
 } from "./lib/builtinRoms";
-import { formatBytes, formatRelativeTime } from "./lib/format";
+import { formatBytes } from "./lib/format";
 import { getStorageSnapshot, requestPersistentStorage } from "./lib/storage";
 import { saveTokenForRom } from "./lib/saveIdentity";
 import {
@@ -43,7 +42,27 @@ let roms: RomMeta[] = [];
 let builtinRoms: BuiltinRom[] = [];
 let storageRequestToken = 0;
 let dragDepth = 0;
+let builtinQuery = "";
+let builtinPlatform: PlatformId | "all" = "all";
 const addingBuiltinIds = new Set<string>();
+
+const PLATFORM_TITLES: Record<PlatformId, string> = {
+  nes: "NES",
+  snes: "SNES",
+  gb: "Game Boy / GBC",
+  gba: "GBA",
+  md: "Mega Drive",
+  arcade: "街机",
+};
+
+const PLATFORM_FILTER_LABELS: Record<PlatformId, string> = {
+  nes: "NES",
+  snes: "SNES",
+  gb: "GB / GBC",
+  gba: "GBA",
+  md: "MD",
+  arcade: "街机",
+};
 
 function byId<T extends HTMLElement>(id: string): T {
   const element = document.getElementById(id);
@@ -60,27 +79,6 @@ function make<K extends keyof HTMLElementTagNameMap>(
   if (className) element.className = className;
   if (text !== undefined) element.textContent = text;
   return element;
-}
-
-function platformPill(platform: PlatformId): HTMLElement {
-  const info = PLATFORMS[platform];
-  const pill = make("span", "platform-pill");
-  pill.style.setProperty("--pill-a", info.colors.from);
-  pill.style.setProperty("--pill-b", info.colors.to);
-  const mark = make("span", "platform-pill__mark", info.mark);
-  mark.style.setProperty("--pill-ink", info.colors.ink);
-  const copy = make("span", "platform-pill__copy");
-  const label = make("strong", undefined, info.short);
-  const note = make("small", undefined, info.note);
-  copy.append(label, note);
-  pill.append(mark, copy);
-  return pill;
-}
-
-function renderPlatformStrip(): void {
-  const strip = byId("platform-strip");
-  strip.replaceChildren();
-  for (const platform of PLATFORM_ORDER) strip.appendChild(platformPill(platform));
 }
 
 function appendCover(art: HTMLElement, rom: BuiltinRom, className: string): void {
@@ -122,10 +120,8 @@ function renderCard(rom: RomMeta): HTMLElement {
   if (builtin?.cover) appendCover(art, builtin, "rom-card__cover");
   const scan = make("span", "rom-card__scanlines");
   const mark = make("span", "rom-card__mark", info.mark);
-  const badge = make("span", "rom-card__badge", info.short);
-  const core = make("span", "rom-card__core", info.note);
   const shine = make("span", "rom-card__shine");
-  art.append(scan, shine, mark, badge, core);
+  art.append(scan, shine, mark);
 
   const body = make("div", "rom-card__body");
   const titleRow = make("div", "rom-card__title-row");
@@ -133,23 +129,12 @@ function renderCard(rom: RomMeta): HTMLElement {
   const platformChip = make("span", `platform-chip platform-chip--${rom.platform}`, info.short);
   titleRow.append(title, platformChip);
 
-  const file = make("p", "rom-card__file", rom.fileName);
-  const meta = make("div", "rom-card__meta");
-  const size = make("span", undefined, formatBytes(rom.size));
-  const dot = make("span", "rom-card__dot", "·");
-  const lastPlayed = make(
-    "span",
-    undefined,
-    rom.lastPlayedAt ? `上次 ${formatRelativeTime(rom.lastPlayedAt)}` : "未玩过",
-  );
-  meta.append(size, dot, lastPlayed);
-
   const playCue = make("span", "rom-card__play");
   const playGlyph = make("span", "rom-card__play-glyph", "▶");
-  const playLabel = make("span", undefined, "开玩");
+  const playLabel = make("span", undefined, "开始玩");
   playCue.append(playGlyph, playLabel);
 
-  body.append(titleRow, file, meta, playCue);
+  body.append(titleRow, playCue);
   main.append(art, body);
 
   const remove = make("button", "rom-card__delete") as HTMLButtonElement;
@@ -190,35 +175,20 @@ function renderFeaturedCard(rom: BuiltinRom): HTMLElement {
   article.style.setProperty("--card-b", info.colors.to);
   article.style.setProperty("--card-ink", info.colors.ink);
 
-  const art = make("div", "featured-card__art");
+  const art = make("button", "featured-card__art") as HTMLButtonElement;
+  art.type = "button";
+  art.setAttribute("aria-label", `开始玩 ${rom.title}`);
+  art.addEventListener("click", () => launchBuiltin(rom));
   if (rom.cover) appendCover(art, rom, "featured-card__cover");
   const scan = make("span", "featured-card__scanlines");
   const mark = make("span", "featured-card__mark", info.mark);
-  const badge = make("span", "featured-card__badge", info.short);
-  const core = make("span", "featured-card__core", formatBytes(rom.size));
-  art.append(scan, mark, badge, core);
+  art.append(scan, mark);
 
   const body = make("div", "featured-card__body");
   const titleRow = make("div", "featured-card__title-row");
   const title = make("h3", "featured-card__title", rom.title);
   const chip = make("span", `platform-chip platform-chip--${rom.platform}`, info.short);
   titleRow.append(title, chip);
-
-  const byline = make("p", "featured-card__byline");
-  const license = make("a", "featured-card__license", rom.license) as HTMLAnchorElement;
-  license.href = romLicenseUrl(rom);
-  license.target = "_blank";
-  license.rel = "noreferrer noopener";
-  license.title = "查看许可证";
-  byline.append(
-    make("span", "featured-card__label", "作者"),
-    make("span", undefined, rom.author),
-    make("span", "featured-card__sep", "·"),
-    make("span", "featured-card__label", "许可"),
-    license,
-  );
-
-  const description = make("p", "featured-card__desc", rom.description);
 
   const actions = make("div", "featured-card__actions");
   const play = make("button", "btn btn--primary btn--sm", "开始玩") as HTMLButtonElement;
@@ -230,37 +200,89 @@ function renderFeaturedCard(rom: BuiltinRom): HTMLElement {
   const add = make(
     "button",
     "btn btn--ghost btn--sm",
-    added ? "已在卡带架" : "加入我的卡带架",
+    added ? "已在卡带架" : "加入卡带架",
   ) as HTMLButtonElement;
   add.type = "button";
   add.disabled = added;
-  add.setAttribute("aria-label", `把 ${rom.title} 加入我的卡带架`);
+  add.setAttribute("aria-label", `把 ${rom.title} 加入卡带架`);
   add.addEventListener("click", () => void addBuiltinToLibrary(rom, add));
   actions.append(play, add);
 
-  const source = make("a", "featured-card__source", "来源与许可 ↗") as HTMLAnchorElement;
-  source.href = rom.sourceUrl;
-  source.target = "_blank";
-  source.rel = "noreferrer noopener";
-
-  body.append(titleRow, byline, description, actions, source);
+  body.append(titleRow, actions);
   article.append(art, body);
   return article;
 }
 
-function renderFeatured(): void {
-  const section = byId("featured-view");
-  const track = byId("featured-track");
-  track.replaceChildren();
+function renderPlatformFilters(): void {
+  const wrap = byId("platform-filters");
+  wrap.replaceChildren();
+  const available = PLATFORM_ORDER.filter((id) =>
+    builtinRoms.some((rom) => rom.platform === id),
+  );
+  if (available.length === 0) return;
 
-  byId<HTMLButtonElement>("featured-jump").hidden = builtinRoms.length === 0;
-  if (builtinRoms.length === 0) {
-    section.hidden = true;
+  const addChip = (id: PlatformId | "all", label: string, count: number): void => {
+    const active = builtinPlatform === id;
+    const button = make("button", `filter-chip${active ? " is-active" : ""}`) as HTMLButtonElement;
+    button.type = "button";
+    button.dataset.platform = id;
+    button.setAttribute("aria-pressed", String(active));
+    button.append(make("span", undefined, label), make("small", undefined, String(count)));
+    wrap.appendChild(button);
+  };
+
+  addChip("all", "全部", builtinRoms.length);
+  for (const id of available) {
+    addChip(
+      id,
+      PLATFORM_FILTER_LABELS[id],
+      builtinRoms.filter((rom) => rom.platform === id).length,
+    );
+  }
+}
+
+function renderFeatured(): void {
+  byId("builtin-count").textContent = String(builtinRoms.length);
+  renderPlatformFilters();
+
+  const sections = byId("featured-sections");
+  sections.replaceChildren();
+  const empty = byId("builtin-empty");
+
+  const visible = builtinRoms.filter((rom) => {
+    const platformMatch = builtinPlatform === "all" || rom.platform === builtinPlatform;
+    const queryMatch =
+      builtinQuery === "" || rom.title.toLowerCase().includes(builtinQuery);
+    return platformMatch && queryMatch;
+  });
+
+  if (visible.length === 0) {
+    empty.textContent =
+      builtinRoms.length === 0
+        ? "内置游戏暂时不可用，可以先导入自己的 ROM。"
+        : "没有找到符合条件的游戏。";
+    empty.hidden = false;
     return;
   }
+  empty.hidden = true;
 
-  section.hidden = false;
-  for (const rom of builtinRoms) track.appendChild(renderFeaturedCard(rom));
+  for (const platform of PLATFORM_ORDER) {
+    const items = visible.filter((rom) => rom.platform === platform);
+    if (items.length === 0) continue;
+
+    const block = make("section", "builtin-section");
+    block.dataset.platform = platform;
+    const head = make("div", "builtin-section__head");
+    head.append(
+      make("h3", undefined, PLATFORM_TITLES[platform]),
+      make("span", "builtin-section__count", `${items.length} 款`),
+    );
+    const grid = make("div", "builtin-grid");
+    grid.setAttribute("role", "list");
+    for (const rom of items) grid.appendChild(renderFeaturedCard(rom));
+    block.append(head, grid);
+    sections.appendChild(block);
+  }
 }
 
 function launchBuiltin(rom: BuiltinRom): void {
@@ -324,22 +346,19 @@ async function addBuiltinToLibrary(
       6000,
     );
     button.disabled = false;
-    button.textContent = originalLabel ?? "加入我的卡带架";
+    button.textContent = originalLabel ?? "加入卡带架";
   } finally {
     addingBuiltinIds.delete(rom.id);
   }
 }
 
 function render(): void {
-  const empty = byId("empty-state");
-  const library = byId("library-view");
   const grid = byId("rom-grid");
-  const count = byId("rom-count");
-
   const hasRoms = roms.length > 0;
-  empty.hidden = hasRoms;
-  library.hidden = !hasRoms;
-  count.textContent = String(roms.length);
+  byId("shelf-empty").hidden = hasRoms;
+  byId("shelf-content").hidden = !hasRoms;
+  byId("rom-count").textContent = String(roms.length);
+  byId("header-rom-count").textContent = String(roms.length);
 
   grid.replaceChildren();
   for (const rom of roms) grid.appendChild(renderCard(rom));
@@ -349,11 +368,11 @@ function render(): void {
   byId("library-size").textContent = formatBytes(librarySize);
   document.title = hasRoms
     ? `MZ Retro Player · ${roms.length} 盘卡带`
-    : "MZ Retro Player · 本地复古模拟器";
-  void updateStoragePanel(librarySize);
+    : "MZ Retro Player · 复古游戏";
+  if (hasRoms) void updateStoragePanel();
 }
 
-async function updateStoragePanel(libraryBytes: number): Promise<void> {
+async function updateStoragePanel(): Promise<void> {
   const token = ++storageRequestToken;
   const snapshot = await getStorageSnapshot();
   if (token !== storageRequestToken) return;
@@ -363,8 +382,8 @@ async function updateStoragePanel(libraryBytes: number): Promise<void> {
   const fill = byId("storage-fill");
 
   if (!snapshot.supported) {
-    usage.textContent = "浏览器不支持统计";
-    hint.textContent = "ROM 仍在 IndexedDB 中，只是无法显示容量";
+    usage.textContent = "不支持统计";
+    hint.textContent = "卡带仍保存在本机，只是无法显示容量。";
     fill.style.width = "0%";
     return;
   }
@@ -375,11 +394,11 @@ async function updateStoragePanel(libraryBytes: number): Promise<void> {
   fill.classList.toggle("is-high", percent > 80);
 
   if (percent > 80) {
-    hint.textContent = "存储接近上限：删掉不玩的卡带，或清理模拟器缓存";
+    hint.textContent = "存储空间快满了，删掉不玩的卡带吧。";
   } else if (snapshot.persisted) {
-    hint.textContent = "已获得持久存储权限；清理站点数据仍会删除 ROM";
+    hint.textContent = "已开启持久存储；清理站点数据仍会删除卡带。";
   } else {
-    hint.textContent = `网页存储未获持久权限；ROM 库 ${formatBytes(libraryBytes)} 只在本机`;
+    hint.textContent = "清理站点数据会删除卡带。";
   }
 }
 
@@ -459,7 +478,7 @@ async function importFiles(files: File[]): Promise<void> {
   if (rejected > 0) {
     const names = rejectedNames.slice(0, 3).join("、");
     toast(
-      `${rejected} 个文件未导入：${names}${rejectedNames.length > 3 ? "…" : ""}（仅支持 .nes/.snes/.gb/.gba/.md/.zip 等）`,
+      `${rejected} 个文件未导入：${names}${rejectedNames.length > 3 ? "…" : ""}（仅支持常见 ROM 格式）`,
       "warning",
       6000,
     );
@@ -490,14 +509,12 @@ async function launchRom(rom: RomMeta): Promise<void> {
 }
 
 async function removeRom(rom: RomMeta): Promise<void> {
-  const sharedSaveNote = rom.builtinId
-    ? "这是内置精选的副本，会同时清理与精选入口共享的 SRAM。"
-    : "";
+  const sharedSaveNote = rom.builtinId ? "内置副本的共享存档也会一并清理。" : "";
   const confirmed = await confirmDialog({
-    kicker: "EJECT CARTRIDGE",
+    kicker: "删除卡带",
     title: `删除《${rom.title}》？`,
-    body: `会从本机删除 ${formatBytes(rom.size)} 的 ROM 文件，并尽量清理对应 SRAM。${sharedSaveNote}此操作不可恢复。`,
-    confirmLabel: "删除卡带",
+    body: `会从本机删除这盘卡带并清理对应存档。${sharedSaveNote}此操作不可恢复。`,
+    confirmLabel: "删除",
   });
   if (!confirmed) return;
   try {
@@ -515,9 +532,9 @@ async function clearLibrary(): Promise<void> {
   if (roms.length === 0) return;
   const total = roms.reduce((sum, rom) => sum + rom.size, 0);
   const confirmed = await confirmDialog({
-    kicker: "FORMAT CARTRIDGE SHELF",
-    title: "清空整个卡带库？",
-    body: `将删除本机 ${roms.length} 盘卡带（${formatBytes(total)}）和模拟器 SRAM / ROM 缓存。核心缓存会保留，下次不用重新下载。此操作不可恢复。`,
+    kicker: "清空卡带架",
+    title: "清空整个卡带架？",
+    body: `会删除本机 ${roms.length} 盘卡带（${formatBytes(total)}）和对应存档，不可恢复。`,
     confirmLabel: "全部删除",
   });
   if (!confirmed) return;
@@ -532,9 +549,9 @@ async function clearLibrary(): Promise<void> {
   }
 }
 
-function helpSection(kicker: string, title: string): HTMLElement {
+function helpSection(title: string): HTMLElement {
   const section = make("section", "help-section");
-  section.append(make("p", "help-section__kicker", kicker), make("h3", undefined, title));
+  section.append(make("h3", undefined, title));
   return section;
 }
 
@@ -552,19 +569,18 @@ function buildHelpContent(focusPlatform?: PlatformId): void {
   const content = byId("help-content");
   content.replaceChildren();
 
-  const quick = helpSection("01 // QUICK START", "放 ROM，开玩");
+  const quick = helpSection("放 ROM，开玩");
   const quickList = make("ul", "help-list");
   for (const text of [
-    "拖拽 ROM 到页面，或点「导入 ROM」多选文件。",
-    "ROM 存进浏览器 IndexedDB，本应用没有后端，不会上传。",
-    "点卡带启动；模拟器首次运行会从 EmulatorJS CDN 下载对应核心。",
-    "退出播放器后，上次游玩时间会更新。",
+    "拖入 ROM，或点「导入 ROM」多选文件。",
+    "点封面或「开始玩」就能启动。",
+    "首次启动需要联网加载模拟器，之后可离线玩。",
   ]) {
     quickList.appendChild(make("li", undefined, text));
   }
   quick.appendChild(quickList);
 
-  const platforms = helpSection("02 // CORES", "平台与核心");
+  const platforms = helpSection("按键");
   const detailsList = make("div", "help-platforms");
   for (const id of PLATFORM_ORDER) {
     const info = PLATFORMS[id];
@@ -574,7 +590,7 @@ function buildHelpContent(focusPlatform?: PlatformId): void {
     summary.append(
       make("span", `help-platform__mark help-platform__mark--${id}`, info.mark),
       make("strong", undefined, info.label),
-      make("small", undefined, `${info.note} · ${info.extensions.map((ext) => `.${ext}`).join(" ")}`),
+      make("small", undefined, info.extensions.map((ext) => `.${ext}`).join(" ")),
     );
     details.appendChild(summary);
     details.appendChild(keyTable(GAMEPLAY_KEYS[id]));
@@ -582,32 +598,31 @@ function buildHelpContent(focusPlatform?: PlatformId): void {
   }
   platforms.appendChild(detailsList);
 
-  const saves = helpSection("03 // SAVES", "存档在哪里");
+  const saves = helpSection("存档");
   saves.appendChild(
     make(
       "p",
       "help-copy",
-      "SRAM 每 15 秒及退出时自动写入浏览器 IndexedDB（EmulatorJS 的 /data/saves）。手动存档用工具栏的「存档」导出 .state，「读档」导入。存档不出本机，也没有云同步。",
+      "存档自动保存在本机；工具栏可以导出或导入 .state，没有云同步。",
     ),
   );
 
-  const keys = helpSection("04 // CONTROLS", "键盘映射与手柄");
+  const keys = helpSection("快捷键与手柄");
   keys.appendChild(
     make(
       "p",
       "help-copy",
-      "下面是大致默认键位。模拟器菜单 → Controls 可以逐键重映射，并按核心保存在本机。Gamepad API 手柄连接后会自动生效，工具栏会显示手柄状态。",
+      "默认键位如下，游戏内可以改键；手柄连上就能用。",
     ),
   );
-  keys.appendChild(make("h4", "help-subhead", "应用快捷键"));
   keys.appendChild(keyTable(APP_SHORTCUTS));
 
-  const privacy = helpSection("05 // PRIVACY", "隐私与部署");
+  const privacy = helpSection("隐私");
   privacy.appendChild(
     make(
       "p",
       "help-copy",
-      "只运行你合法拥有的 ROM dump。ROM 不出本机、不上传、不接入任何分析或后端。唯一的外部请求是 EmulatorJS CDN 的核心文件；Service Worker 会缓存它以便再次离线启动。静态站部署注意点见 README。",
+      "ROM 和存档只留在这台设备上，不上传。首次启动需要联网加载模拟器文件。",
     ),
   );
 
@@ -626,10 +641,10 @@ async function clearAllEmulatorData(): Promise<void> {
     return;
   }
   const confirmed = await confirmDialog({
-    kicker: "CLEAN CORE CACHE",
-    title: "清除模拟器缓存与存档？",
-    body: "会删除所有 EmulatorJS 存档（SRAM）、ROM 缓存、核心缓存，以及 Service Worker 的 CDN / 内置 ROM 缓存。ROM 卡带库与应用外壳缓存不受影响；下次启动会重新下载核心。",
-    confirmLabel: "清除缓存",
+    kicker: "清理缓存",
+    title: "清除缓存与存档？",
+    body: "会删除本机存档和模拟器缓存，卡带架里的 ROM 不受影响。下次启动会重新加载。",
+    confirmLabel: "清除",
   });
   if (!confirmed) return;
   try {
@@ -677,12 +692,26 @@ function bindUi(): void {
     void importFiles(files);
   });
 
-  for (const id of ["empty-help-btn", "library-help-btn", "privacy-btn"]) {
+  for (const id of ["empty-help-btn", "library-help-btn"]) {
     byId(id).addEventListener("click", () => openHelp());
   }
 
-  byId("featured-jump").addEventListener("click", () => {
-    byId("featured-view").scrollIntoView({ behavior: "smooth", block: "start" });
+  byId("shelf-jump").addEventListener("click", () => {
+    byId("library-view").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  byId<HTMLInputElement>("builtin-search").addEventListener("input", (event) => {
+    builtinQuery = (event.currentTarget as HTMLInputElement).value.trim().toLowerCase();
+    renderFeatured();
+  });
+
+  byId("platform-filters").addEventListener("click", (event) => {
+    const target = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-platform]");
+    if (!target) return;
+    const platform = target.dataset.platform;
+    builtinPlatform =
+      platform && platform in PLATFORMS ? (platform as PlatformId) : "all";
+    renderFeatured();
   });
 
   byId("clear-library-btn").addEventListener("click", () => void clearLibrary());
@@ -739,7 +768,6 @@ function registerServiceWorker(): void {
 }
 
 async function boot(): Promise<void> {
-  renderPlatformStrip();
   bindUi();
   registerServiceWorker();
 

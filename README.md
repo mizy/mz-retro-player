@@ -4,7 +4,7 @@
 
 - **纯前端**：Vite + TypeScript，无后端、无账号、无上传。
 - **ROM 留在本机**：卡带文件存在 IndexedDB，模拟器核心从 EmulatorJS CDN 加载。
-- **精选内置**：仓库附带少量明确授权的免费 homebrew ROM，可直接开玩或复制到自己的卡带架。
+- **内置游戏**：仓库附带免费 homebrew ROM（NES / SNES / GB / GBA / MD 各 4 款以上），可直接开玩或加入卡带架。
 - **PWA**：可安装；首次联网加载后，Service Worker 会缓存应用外壳、EmulatorJS 核心和玩过的内置 ROM，断网也能继续玩已缓存的平台。
 - **存档**：SRAM 自动写入 IndexedDB；工具栏可导出 / 导入 `.state` 手动存档。
 
@@ -41,12 +41,12 @@ pnpm verify          # check:builtin + tsc --noEmit
 
 ## 内置精选 ROM
 
-首页在「你的卡带架」上方展示「精选内置」区。每张卡片显示标题、平台、作者、许可证，并提供两个按钮：
+首页顶部直接展示「内置游戏」区，按平台分区并支持搜索与平台筛选。每张卡片只显示封面、标题、平台标签和两个按钮：
 
 - **开始玩**：直接从同源路径 `roms/<file>` 加载对应 ROM（`fetch` → Blob），不写入卡带架，也不占用你的 ROM 库。
-- **加入我的卡带架**：复用普通导入的 IndexedDB 写入逻辑，把 ROM 复制成一条本地卡带。去重使用 manifest 的稳定键（条目 `id` 与 SHA256，和 `file` 一一对应）；重复点击不会产生第二条记录。
+- **加入卡带架**：复用普通导入的 IndexedDB 写入逻辑，把 ROM 复制成一条本地卡带。去重使用 manifest 的稳定键（条目 `id` 与 SHA256，和 `file` 一一对应）；重复点击不会产生第二条记录。
 
-内置 ROM 的 SRAM 存档使用统一的 `builtin-<manifest id>` 令牌。因此「开始玩」和「加入卡带架后再启动」看到的是同一份存档；删除内置副本会同时清理这份共享 SRAM，弹窗会明确提示。
+作者、许可证与来源不显示在首页，统一记录在 [`public/roms/CREDITS.md`](./public/roms/CREDITS.md) 与 `manifest.json`。内置 ROM 的 SRAM 存档使用统一的 `builtin-<manifest id>` 令牌。因此「开始玩」和「加入卡带架后再启动」看到的是同一份存档；删除内置副本会同时清理这份共享 SRAM，弹窗会明确提示。
 
 ### 内置清单
 
@@ -67,6 +67,14 @@ pnpm verify          # check:builtin + tsc --noEmit
 | Solar Guard | GBA | Deft Spade | GPL-3.0（含 CC BY / OGA-BY 素材） | <https://github.com/Deft-Spade/Solar-Guard> |
 | Super Sky Fury | SNES | Naveed Farbakhsh | MIT | <https://github.com/naveedster/super-sky-fury> |
 | Tank Battle | MD | Luis Montes | MIT | <https://github.com/monteslu/retro-homebrew-games> |
+| Super Uwol | NES | The Mojon Twins | CC BY-NC-SA 3.0 | <https://www.mojontwins.com/juegos_mojonos/super-uwol-nes/> |
+| Driar | NES | Stefan Adolfsson & David Eriksson | CC BY-NC 3.0 | <http://driar.se/> |
+| Uwol: Quest for Money | SNES | Alekmaul、The Mojon Twins、KungFuFurby | CC BY-NC-SA 3.0 | <https://www.mojontwins.com/juegos_mojonos/uwol-quest-for-money/> |
+| Super Boss Gaiden | SNES | Chrono Moogle & Dieter von Laser | Freeware（公开发布 ROM 与源码） | <https://github.com/snesdev0815/SNES-SuperBossGaiden> |
+| Goodboy Advance | GBA | Jeremy Clarke (exelotl) & hot_pengu | Freeware（公开发布 ROM 与源码） | <https://www.gbadev.org/demos.php?showinfo=1486> |
+| Metal Warrior 4: Agents of Metal | GBA | Lasse Öörni / Covert Bitops | BSD-3-Clause | <https://cadaver.github.io/games.html> |
+
+当前内置 21 款：NES×5、SNES×4、GB×4、GBA×4、MD×4。街机（Arcade）暂未内置 ROM：FBNeo 可运行用户自行导入的合法 `.zip` ROM set；评估过的免费街机 ROM 多数限定只能在原站分发，因此没有收录。
 
 逐款作者、官方发布链接、许可证说明与 SHA256 见 [`public/roms/CREDITS.md`](./public/roms/CREDITS.md)；机器可读清单位于 [`public/roms/manifest.json`](./public/roms/manifest.json)。
 

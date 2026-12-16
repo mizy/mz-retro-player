@@ -369,7 +369,7 @@ async function boot(): Promise<void> {
   }
 
   const platform = getPlatform(meta.platform);
-  setBoot("正在启动核心", `${meta.title}\n${platform.label} · ${platform.note}`);
+  setBoot("正在加载游戏", `${meta.title}\n${platform.label}`);
 
   const saveToken =
     saveTokenParam ||
@@ -396,7 +396,7 @@ async function boot(): Promise<void> {
   window.EJS_ready = () => {
     emulator = window.EJS_emulator ?? emulator;
     postStatus("ready");
-    setBoot("正在下载核心", "第一次运行会从 EmulatorJS CDN 拉取核心；之后走缓存。");
+    setBoot("正在加载模拟器", "首次运行需要联网，之后可离线使用。");
   };
   window.EJS_onGameStart = () => {
     emulator = window.EJS_emulator ?? emulator;
@@ -430,7 +430,7 @@ async function boot(): Promise<void> {
     if (started || fallbackNotified) return;
     fallbackNotified = true;
     if (!window.EJS_emulator) {
-      setBoot("等待 EmulatorJS", "loader.js 已请求但尚未初始化；CDN 可能较慢或被拦截。");
+      setBoot("仍在加载模拟器", "网络较慢，请稍等…");
     }
   }, 4000);
 

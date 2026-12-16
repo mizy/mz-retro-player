@@ -1,0 +1,15 @@
+Super Boss Gaiden
+=================
+
+Authors: Chrono Moogle and Dieter von Laser (snesdev0815)
+
+Source and official release:
+  https://github.com/snesdev0815/SNES-SuperBossGaiden
+  https://github.com/snesdev0815/SNES-SuperBossGaiden/releases/tag/v1.2
+
+The authors released the game ROM and its 65816 assembly source publicly
+for free. The repository does not include a separate formal license file;
+this notice records the real source and the freeware release status.
+
+The bundled file is the unmodified official v1.2 release binary
+`SuperBossGaiden.sfc`.

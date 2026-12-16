@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-14",
-  "licensePolicy": "Only public-domain, CC0, or clearly redistributable open-source homebrew ROMs are bundled. Commercial ROMs are never included.",
-  "totalSize": 10607676,
+  "generatedAt": "2026-12-15",
+  "licensePolicy": "Only public-domain, CC0, open-source, or author-released free homebrew ROMs are bundled. Commercial ROMs are never included.",
+  "totalSize": 14877788,
   "roms": [
     {
       "id": "nova-the-squirrel",
@@ -228,6 +228,96 @@
       "downloadUrl": "https://github.com/monteslu/retro-homebrew-games/releases/download/build-26/tank-battle.bin",
       "licenseUrl": "licenses/tank-battle.txt",
       "description": "Mega Drive 俯视角坦克对战：与 AI 或本地双人竞技，先拿下 5 次击毁。"
+    },
+    {
+      "id": "super-uwol",
+      "title": "Super Uwol",
+      "platform": "nes",
+      "file": "nes/super-uwol.nes",
+      "size": 40976,
+      "sha256": "67eaa300c8abc5eca33f96f8d80df6a6b7ce8a808218a159b38c567e05f5fbdd",
+      "author": "The Mojon Twins (na_th_an, anjuel; music Davidian)",
+      "license": "CC BY-NC-SA 3.0",
+      "sourceUrl": "https://www.mojontwins.com/juegos_mojonos/super-uwol-nes/",
+      "downloadUrl": "https://www.mojontwins.com/juegos/mojon-twins--super-uwol.nes",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/3.0/",
+      "description": "NES 平台动作：操控 Uwol 和 Meemaid 在金字塔迷宫里收集金币，支持双人合作与对战。",
+      "cover": "covers/super-uwol.webp"
+    },
+    {
+      "id": "driar",
+      "title": "Driar",
+      "platform": "nes",
+      "file": "nes/driar.nes",
+      "size": 131088,
+      "sha256": "b45b0e075ac21eb11cff7c0607a23eaf586a318e4d944aaf7af3e1b0d7cbfea1",
+      "author": "Stefan Adolfsson & David Eriksson",
+      "license": "CC BY-NC 3.0",
+      "sourceUrl": "http://driar.se/",
+      "downloadUrl": "http://driar.se/driar/driar.zip",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc/3.0/",
+      "description": "NES 平台解谜：收集每关的全部星星并找到出口，共 38 关。",
+      "cover": "covers/driar.webp"
+    },
+    {
+      "id": "uwol-quest-for-money",
+      "title": "Uwol: Quest for Money",
+      "platform": "snes",
+      "file": "snes/uwol-quest-for-money.sfc",
+      "size": 262144,
+      "sha256": "29167fd1f77bfb039f33e716c69afbbd6b7db04f77ac7db492318e871fbec107",
+      "author": "Alekmaul, The Mojon Twins, KungFuFurby",
+      "license": "CC BY-NC-SA 3.0",
+      "sourceUrl": "https://www.mojontwins.com/juegos_mojonos/uwol-quest-for-money/",
+      "downloadUrl": "https://www.mojontwins.com/wp-content/uploads/2009/12/UwolQuestForMoney_V13.zip",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/3.0/",
+      "description": "SNES 平台解谜：在幽灵城堡里收集金币、躲避怪物并找到出口。",
+      "cover": "covers/uwol-quest-for-money.webp"
+    },
+    {
+      "id": "super-boss-gaiden",
+      "title": "Super Boss Gaiden",
+      "platform": "snes",
+      "file": "snes/super-boss-gaiden.sfc",
+      "size": 524288,
+      "sha256": "0596bf1c08c74ca91c7576de28b8cf02a9a6ad86f8c581df2cc2efe557dfd4cc",
+      "author": "Chrono Moogle & Dieter von Laser (snesdev0815)",
+      "license": "Freeware (author-released ROM & source; no formal license)",
+      "sourceUrl": "https://github.com/snesdev0815/SNES-SuperBossGaiden",
+      "downloadUrl": "https://github.com/snesdev0815/SNES-SuperBossGaiden/releases/download/v1.2/SuperBossGaiden.sfc",
+      "licenseUrl": "licenses/super-boss-gaiden.txt",
+      "description": "SNES 动作平台：扮演暴走的 CEO 一路打穿总部，带幽默对话与硬核跳跃战斗。",
+      "cover": "covers/super-boss-gaiden.webp"
+    },
+    {
+      "id": "goodboy-advance",
+      "title": "Goodboy Advance",
+      "platform": "gba",
+      "file": "gba/goodboy-advance.gba",
+      "size": 2787328,
+      "sha256": "d97af7cc03d809c3cc10da26e6a4051242136b8fef73988e3763b0a4977b6d1f",
+      "author": "Jeremy Clarke (exelotl) & hot_pengu",
+      "license": "Freeware (author-released ROM & source; no formal license)",
+      "sourceUrl": "https://www.gbadev.org/demos.php?showinfo=1486",
+      "downloadUrl": "https://www.gbadev.org/download.php?section=games&ID=1486",
+      "licenseUrl": "licenses/goodboy-advance.txt",
+      "description": "GBA 探索平台：扮演小狗和它的红色火箭，在短篇关卡里冒险。",
+      "cover": "covers/goodboy-advance.webp"
+    },
+    {
+      "id": "metal-warrior-4",
+      "title": "Metal Warrior 4: Agents of Metal",
+      "platform": "gba",
+      "file": "gba/metal-warrior-4.gba",
+      "size": 524288,
+      "sha256": "be6f9df6fb798a8a26310d4f7e1c547f445c04c37a44ebbc4276d7a375a5172c",
+      "author": "Lasse Öörni / Covert Bitops",
+      "license": "BSD-3-Clause",
+      "sourceUrl": "https://cadaver.github.io/games.html",
+      "downloadUrl": "https://cadaver.github.io/games/mw4gba.zip",
+      "licenseUrl": "licenses/metal-warrior-4.txt",
+      "description": "GBA 动作冒险：赛博朋克金属乐队成员对抗失控军工企业，包含射击、探索与 BOSS 战。",
+      "cover": "covers/metal-warrior-4.webp"
     }
   ]
 }

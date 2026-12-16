@@ -1,7 +1,7 @@
 # 内置 ROM 来源与许可（CREDITS）
 
-本目录只收录**公有领域、CC0，或作者明确允许再分发的免费 / 开源 homebrew ROM**。
-不包含任何商业游戏、盗版 ROM、来源不明或授权不清的 fan game。
+本目录只收录**公有领域、CC0、开源许可证、作者明确允许再分发，或作者公开发布 ROM 与源码的免费 homebrew ROM**。
+不包含任何商业游戏、盗版 ROM、来源不明或授权不清的 fan game；没有正式许可证文件的免费发布作品会在下方逐项注明。
 
 所有文件均为作者发布的原始二进制（未修改游戏内容），仅按平台重命名了扩展名 / 文件名。
 `manifest.json` 记录了每个文件的 SHA256 与封面路径；`node scripts/check-builtin-roms.mjs` 会校验大小、哈希、许可证字段与封面文件。
@@ -27,6 +27,12 @@
 | Solar Guard | GBA | Deft Spade | GPL-3.0（含 CC BY / OGA-BY 素材） | <https://github.com/Deft-Spade/Solar-Guard> |
 | Super Sky Fury | SNES | Naveed Farbakhsh | MIT | <https://github.com/naveedster/super-sky-fury> |
 | Tank Battle | MD | Luis Montes | MIT | <https://github.com/monteslu/retro-homebrew-games> |
+| Super Uwol | NES | The Mojon Twins（na_th_an、anjuel；音乐 Davidian） | CC BY-NC-SA 3.0 | <https://www.mojontwins.com/juegos_mojonos/super-uwol-nes/> |
+| Driar | NES | Stefan Adolfsson & David Eriksson | CC BY-NC 3.0 | <http://driar.se/> |
+| Uwol: Quest for Money | SNES | Alekmaul、The Mojon Twins、KungFuFurby | CC BY-NC-SA 3.0 | <https://www.mojontwins.com/juegos_mojonos/uwol-quest-for-money/> |
+| Super Boss Gaiden | SNES | Chrono Moogle & Dieter von Laser (snesdev0815) | Freeware（作者公开发布 ROM 与源码，无正式许可证） | <https://github.com/snesdev0815/SNES-SuperBossGaiden> |
+| Goodboy Advance | GBA | Jeremy Clarke (exelotl) & hot_pengu | Freeware（作者公开发布 ROM 与源码，无正式许可证） | <https://www.gbadev.org/demos.php?showinfo=1486> |
+| Metal Warrior 4: Agents of Metal | GBA | Lasse Öörni / Covert Bitops | BSD-3-Clause | <https://cadaver.github.io/games.html> |
 
 ## SHA256 校验值
 
@@ -50,6 +56,12 @@
 | Solar Guard | `cfd07990e0fa05611fb36b3230d68cea4b65ae11482e822b5b6f97a32a8b88b0` |
 | Super Sky Fury | `199481f170a7c291e7313af6b56526382c8941f6f80f3840b7687f61f0c42ecf` |
 | Tank Battle | `0cdb580a87c88e6f81248253f8a2a549d41ded5632344c656b8b5ff8e06caff6` |
+| Super Uwol | `67eaa300c8abc5eca33f96f8d80df6a6b7ce8a808218a159b38c567e05f5fbdd` |
+| Driar | `b45b0e075ac21eb11cff7c0607a23eaf586a318e4d944aaf7af3e1b0d7cbfea1` |
+| Uwol: Quest for Money | `29167fd1f77bfb039f33e716c69afbbd6b7db04f77ac7db492318e871fbec107` |
+| Super Boss Gaiden | `0596bf1c08c74ca91c7576de28b8cf02a9a6ad86f8c581df2cc2efe557dfd4cc` |
+| Goodboy Advance | `d97af7cc03d809c3cc10da26e6a4051242136b8fef73988e3763b0a4977b6d1f` |
+| Metal Warrior 4: Agents of Metal | `be6f9df6fb798a8a26310d4f7e1c547f445c04c37a44ebbc4276d7a375a5172c` |
 
 ## 逐项说明
 
@@ -158,6 +170,53 @@
 - 官方源码与发布：<https://github.com/monteslu/retro-homebrew-games/releases/tag/build-26>。
 - 分发的是官方 `tank-battle.bin`，未修改。
 
+### Super Uwol
+
+- 版权：The Mojon Twins（na_th_an、anjuel；音乐 Davidian；封面 Ferry Hardest）。
+- 许可证：Creative Commons Attribution-NonCommercial-ShareAlike 3.0 Unported（CC BY-NC-SA 3.0）；见 <https://www.mojontwins.com/licencia-mt/>。
+- 官方页面与下载：<https://www.mojontwins.com/juegos_mojonos/super-uwol-nes/>；源码：<https://github.com/mojontwins/SuperUwol_NES>。
+- 分发的是官方 `mojon-twins--super-uwol.nes`，仅重命名为 `super-uwol.nes`，未修改。
+
+### Driar
+
+- 版权：Stefan Adolfsson 与 David Eriksson；早期开发 Rickard Nilsson。
+- 许可证：Creative Commons Attribution-NonCommercial 3.0 Unported（CC BY-NC 3.0）。
+- 官方页面与下载：<http://driar.se/>。
+- 分发的是官方 `driar.zip` 内的 `Driar.nes`，仅重命名为 `driar.nes`，未修改。
+
+### Uwol: Quest for Money
+
+- 版权：原作 The Mojon Twins；SNES 移植 Alekmaul（Jean-Michel Sourdeix）；音乐改编 KungFuFurby。
+- 许可证：Creative Commons Attribution-NonCommercial-ShareAlike 3.0 Unported（CC BY-NC-SA 3.0）；见 <https://www.mojontwins.com/licencia-mt/>。
+- 官方页面与下载：<https://www.mojontwins.com/juegos_mojonos/uwol-quest-for-money/>（SNES v1.3 包）。
+- 分发的是官方 `UwolQuestForMoney.sfc`（v1.3），未修改。
+
+### Super Boss Gaiden
+
+- 版权：Chrono Moogle 与 Dieter von Laser（snesdev0815）。
+- 许可证：作者通过 GitHub 公开发布 ROM 与 65816 源码，属于免费发布的 homebrew（freeware）；仓库未附正式许可证文件。来源与说明见 [`licenses/super-boss-gaiden.txt`](./licenses/super-boss-gaiden.txt)。
+- 官方发布：<https://github.com/snesdev0815/SNES-SuperBossGaiden/releases/tag/v1.2>。
+- 分发的是官方 v1.2 发布二进制 `SuperBossGaiden.sfc`，未修改。
+
+### Goodboy Advance
+
+- 版权：Jeremy Clarke（exelotl）与 hot_pengu。
+- 许可证：作者在 gbadev.org / itch.io 免费发布 ROM，并公开源码；仓库未附正式许可证文件。来源与说明见 [`licenses/goodboy-advance.txt`](./licenses/goodboy-advance.txt)。
+- 官方页面：<https://www.gbadev.org/demos.php?showinfo=1486>、<https://goodboygalaxy.itch.io/goodboyadvance>；源码：<https://github.com/exelotl/goodboy-advance>。
+- 分发的是官方 `goodBoyAdv.gba`，仅重命名为 `goodboy-advance.gba`，未修改。
+
+### Metal Warrior 4: Agents of Metal
+
+- 版权：Copyright (C) 2002–2012 Lasse Öörni / Covert Bitops 及署名贡献者。
+- 许可证：BSD-3-Clause（三条款 BSD 文本随游戏发布）；完整许可与署名见 [`licenses/metal-warrior-4.txt`](./licenses/metal-warrior-4.txt)。
+- 官方页面与下载：<https://cadaver.github.io/games.html>（`mw4gba.zip`，GBA V1.3）。
+- 分发的是官方 `mw4gba.gba`，仅重命名为 `metal-warrior-4.gba`，未修改。
+
+### 街机（Arcade）
+
+- 目前没有内置街机 ROM。FBNeo 核心可以运行用户自行导入的、来源合法的 `.zip` ROM set；本仓库不附带任何商业街机 ROM 或 BIOS。
+- 评估过的免费街机 ROM（如 MAME 官方托管的 Gridlee / Teeter Torture 等）明确限定「仅允许在 MAME 站点分发」，不符合本仓库直接再分发的要求，因此未收录。
+
 ## 封面
 
 每款内置 ROM 的封面位于 `public/roms/covers/<id>.webp`，由本地 preview 中的 EmulatorJS 核心实际运行对应 ROM 后捕获（标题页或开场数秒），统一导出为 640×400 WebP。封面只使用对应 ROM 自身的游戏画面，没有加入商业游戏截图或来源不明的美术；如封面加载失败，前端会回退到原来的程序化平台图。
@@ -165,5 +224,5 @@
 ## 再分发说明
 
 - 本仓库是免费、无广告、无付费墙的非商业项目，符合上述 CC BY-NC / BY-NC-SA 条款的非商业使用要求。
-- GPL / zlib / MIT 组件各自的许可证继续适用于对应 ROM；本仓库整体不改变这些许可证。
+- GPL / zlib / MIT / BSD / CC 组件各自的许可证继续适用于对应 ROM；标注 Freeware 的条目按作者公开免费发布的状态收录，本仓库整体不改变这些许可证。
 - 如作者要求下架某个 ROM，请提交 issue，我们会立即移除并更新 `manifest.json` 与哈希。

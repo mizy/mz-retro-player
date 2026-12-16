@@ -129,7 +129,7 @@ if (!dbRows[0]?.lastPlayedAt) throw new Error("lastPlayedAt was not persisted");
 await page.locator(".rom-card__delete").first().click();
 await page.locator("#confirm-dialog").waitFor({ state: "visible" });
 await page.locator("#confirm-ok").click();
-await page.locator("#empty-state").waitFor({ state: "visible", timeout: 15_000 });
+await page.locator("#shelf-empty").waitFor({ state: "visible", timeout: 15_000 });
 results.checks.deleteRom = "ok";
 
 results.consoleErrors = consoleErrors;
