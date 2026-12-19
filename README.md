@@ -4,7 +4,7 @@
 
 - **纯前端**：Vite + TypeScript，无后端、无账号、无上传。
 - **ROM 留在本机**：卡带文件存在 IndexedDB，模拟器核心从 EmulatorJS CDN 加载。
-- **精选卡带目录**：首页「免费精选」内置 21 款可再分发的 homebrew（全部有封面、可搜索、按平台筛选），也可自行导入 ROM 到卡带架。
+- **精选卡带目录**：首页「免费精选」内置 33 款可再分发的 homebrew（含国产原创《余烬独行 / Emberfall: Lone Survivor》；全部有封面、可搜索、按平台筛选），也可自行导入 ROM 到卡带架。
 - **按需流式下载**：免费内置 ROM 在点击「开始玩」时才从同源 `roms/` 流式下载，启动面板显示百分比与已下载/总大小；完成后 SHA-256 校验并写入本机缓存，二次进入秒开。
 - **触屏虚拟手柄**：左下摇杆 + 右下按平台动作键，L / R 在左上 / 右上角，Start / Select 在底部正中；直接调用 EmulatorJS `simulateInput`，键盘与实体手柄不受影响。按压反馈与震动可独立开关。横屏时顶部导航栏默认收起为悬浮「菜单」按钮。
 - **PWA**：可安装；首次联网加载后，Service Worker 会缓存应用外壳、EmulatorJS 核心和玩过的内置 ROM，断网也能继续玩已缓存的平台。
@@ -77,8 +77,20 @@ pnpm verify          # check:builtin + tsc --noEmit
 | Super Boss Gaiden | SNES | Chrono Moogle & Dieter von Laser | Freeware（公开发布 ROM 与源码） | <https://github.com/snesdev0815/SNES-SuperBossGaiden> |
 | Goodboy Advance | GBA | Jeremy Clarke (exelotl) & hot_pengu | Freeware（公开发布 ROM 与源码） | <https://www.gbadev.org/demos.php?showinfo=1486> |
 | Metal Warrior 4: Agents of Metal | GBA | Lasse Öörni / Covert Bitops | BSD-3-Clause | <https://cadaver.github.io/games.html> |
+| Emberfall: Lone Survivor（余烬独行） | GB（GBC） | SvenKunkka（国产原创） | MIT | <https://github.com/SvenKunkka/emberfall-chromatic> |
+| Thwaite | NES | Damian Yerrick (PinoBatch)；额外音乐 Ludwig van Beethoven | GPL-3.0-or-later | <https://github.com/pinobatch/thwaite-nes> |
+| RHDE: Furniture Fight | NES | Damian Yerrick (PinoBatch) | FSFAP（GNU All-Permissive License） | <https://github.com/pinobatch/rhde-nes> |
+| Runner (nes-runner) | NES | Zorchenhimer | MIT | <https://github.com/zorchenhimer/nes-runner> |
+| 2048gb | GB | Sanqui (Sanky)；tile 图形 beware | zlib | <https://github.com/Sanqui/2048-gb> |
+| Astro Attack | GB | Lars Weide (Fisch03) | MIT | <https://github.com/Fisch03/Astro-Attack> |
+| Rhythm Land | GB | martendo 与 eat_butt_loser_butt（Sinusoid Studios） | MIT | <https://github.com/sinusoid-studios/rhythm-land> |
+| Pirate's Folly | GB | Spencer Churchill (splch) | MIT | <https://github.com/splch/pirates-folly> |
+| Castle Platformer | SNES | The UnDisbeliever (Marcus Rowe)；美术 Jetrel (CC0) | MIT | <https://github.com/undisbeliever/castle_platformer> |
+| Gothicvania | SNES | Tom D (donth77)；美术改编自 ansimuz (CC0) | MIT | <https://github.com/donth77/snes-homebrew> |
+| Minesweeper MD | MD | Nightwolf-47 | MIT | <https://github.com/Nightwolf-47/Minesweeper-MD> |
+| Symbol ★ Merged | GBA | Guyeon Yu (copyrat90) | MIT（代码）/ CC BY-NC 4.0（图形）/ 素材逐项声明 | <https://github.com/copyrat90/sym_merged> |
 
-当前内置 21 款：NES×5、SNES×4、GB×4、GBA×4、MD×4。街机（Arcade）暂未内置 ROM：FBNeo 可运行用户自行导入的合法 `.zip` ROM set；评估过的免费街机 ROM 多数限定只能在原站分发，因此没有收录。
+当前内置 33 款：NES×8、SNES×6、GB×9（含 GBC）、GBA×5、MD×5。其中《Emberfall: Lone Survivor（余烬独行）》为 2026-12-19 扩充时优先检索到的国产原创 GBC homebrew（中文标题与中文项目文档，首版游戏内界面为英文，MIT 许可）；未附明确再分发许可的国产项目（如 Croco Cafe、Pocket Arcade、Moon Relay、TetrisMD）未收录。街机（Arcade）暂未内置 ROM：FBNeo 可运行用户自行导入的合法 `.zip` ROM set；评估过的免费街机 ROM 多数限定只能在原站分发，因此没有收录。
 
 逐款作者、官方发布链接、许可证说明与 SHA256 见 [`public/roms/CREDITS.md`](./public/roms/CREDITS.md)；机器可读清单位于 [`public/roms/manifest.json`](./public/roms/manifest.json)。
 
@@ -266,7 +278,7 @@ mz-retro-player/
 │   ├── favicon.svg
 │   ├── icons/                 # 192 / 512 / maskable PNG
 │   └── roms/                  # 内置免费精选（不含商业 ROM）
-│       ├── manifest.json      # 21 款免费 homebrew ROM 元数据
+│       ├── manifest.json      # 33 款免费 homebrew ROM 元数据
 │       ├── CREDITS.md
 │       ├── covers/            # 免费精选：实际模拟器画面捕获的 640×400 WebP 封面
 │       └── licenses/
@@ -410,6 +422,15 @@ BASE_URL=http://127.0.0.1:5173/ TEST_ROM=tmp/test-roms/nestest.nes \
 - **移动端布局**：390 / 360 宽首页与播放器无横向溢出、按键不重叠；首页精选卡单列横向排布，标题统一 2 行高度。
 - **命令结果**：`pnpm verify`、`pnpm build`、`pnpm smoke` 全部退出码 0；`check-builtin-roms.mjs` 21 款全部通过（14.19 MiB）。
 - **合规**：`public/roms/` 内 21 个 ROM 二进制均与 manifest 一一对应且为免费 homebrew；无商业 ROM、无盗版链接；`dist/sw.js` 预缓存 0 个 ROM 二进制。
+
+### 8. 免费精选扩充：国产/中文优先（2026-12-19）
+
+- **新增 12 款**：总数由 21 增至 33（NES×8、SNES×6、GB×9（含 GBC）、GBA×5、MD×5），覆盖 5 个平台，总大小 18.15 MiB（19,027,384 bytes），低于 20 MiB 上限。
+- **国产/中文优先**：新增国产原创 GBC 游戏《Emberfall: Lone Survivor（余烬独行）》（SvenKunkka，MIT；中文标题与中文项目文档，首版游戏内界面为英文）。未附明确再分发许可的国产项目未收录（Croco Cafe、Pocket Arcade、Moon Relay、TetrisMD 等）；商业游戏汉化 / ROM hack 一律排除。
+- **其余补足**（均来自前一轮已实测候选）：Thwaite（GPL-3.0-or-later，NES）、RHDE: Furniture Fight（FSFAP，NES）、Runner (nes-runner)（MIT，NES）、2048gb（zlib，GB）、Astro Attack（MIT，GB）、Rhythm Land（MIT，GB）、Pirate's Folly（MIT，GB）、Castle Platformer（MIT，SNES）、Gothicvania（MIT，SNES；由 MIT 源码构建）、Minesweeper MD（MIT，MD）、Symbol ★ Merged（MIT + CC BY-NC 4.0 等，GBA）。
+- **封面**：12 款均经本地 Vite + EmulatorJS 实际启动，并由 `tmp/capture-via-pad.mjs` 发送 Start / 方向 / A / B 后截图，再用 `tmp/compose-covers.mjs` 生成 640×400 WebP（8.6–46.2 KiB，均低于 180 KiB 上限）。Gothicvania 首次抓图过暗，使用同一 EmulatorJS 流程分阶段重抓，选中的是血月墓园游戏画面。
+- **命令结果**：`pnpm verify`（33 款校验 + `tsc --noEmit`）、`pnpm build` 均退出码 0；`dist/roms/manifest.json` 为 33 款，`dist/sw.js` 不预缓存任何 ROM 二进制。以 `vite preview` 静态服务 `dist/`（`http://127.0.0.1:4321/`）后，`BASE_URL=http://127.0.0.1:4321/ SCREENSHOT_DIR=tmp/final-smoke6 pnpm smoke` 退出码 0：`featuredCount: 33`、`platformFilters: 6`、`consoleErrors: []`，截图位于 `tmp/final-smoke6/01-home.png`、`tmp/final-smoke6/02-library.png`。
+- **生产按需下载实测**：在构建产物点击《余烬独行》「开始玩」，`/roms/gb/emberfall.gbc` 返回 200，EmulatorJS `gambatte` 核心启动成功并写入 `mz-retro-roms-181e5d0e6cab` 缓存；33 张封面全部加载成功（640×400），无 console error / 请求失败。
 
 ### 仍未验证 / 已知边界
 

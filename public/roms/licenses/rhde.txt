@@ -1,0 +1,14 @@
+RHDE: Furniture Fight (NES)
+Author: Damian Yerrick (PinoBatch)
+Source: https://github.com/pinobatch/rhde-nes
+Release: Homebrew Hub / NES homebrew database entry `rhde` (rhde.nes)
+
+Copyright 2011-2016 Damian Yerrick
+
+The demo is distributed under the following license, based on the GNU
+All-Permissive License:
+
+Copying and distribution of this file, with or without modification, are
+permitted in any medium without royalty provided the copyright notice and
+this notice are preserved in all source code copies. This file is offered
+as-is, without any warranty.

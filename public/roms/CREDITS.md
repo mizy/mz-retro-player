@@ -33,6 +33,18 @@
 | Super Boss Gaiden | SNES | Chrono Moogle & Dieter von Laser (snesdev0815) | Freeware（作者公开发布 ROM 与源码，无正式许可证） | <https://github.com/snesdev0815/SNES-SuperBossGaiden> |
 | Goodboy Advance | GBA | Jeremy Clarke (exelotl) & hot_pengu | Freeware（作者公开发布 ROM 与源码，无正式许可证） | <https://www.gbadev.org/demos.php?showinfo=1486> |
 | Metal Warrior 4: Agents of Metal | GBA | Lasse Öörni / Covert Bitops | BSD-3-Clause | <https://cadaver.github.io/games.html> |
+| Emberfall: Lone Survivor（余烬独行） | GB（GBC） | SvenKunkka（国产原创） | MIT | <https://github.com/SvenKunkka/emberfall-chromatic> |
+| Thwaite | NES | Damian Yerrick (PinoBatch)；额外音乐 Ludwig van Beethoven | GPL-3.0-or-later | <https://github.com/pinobatch/thwaite-nes> |
+| RHDE: Furniture Fight | NES | Damian Yerrick (PinoBatch) | FSFAP（GNU All-Permissive License） | <https://github.com/pinobatch/rhde-nes> |
+| Runner (nes-runner) | NES | Zorchenhimer | MIT | <https://github.com/zorchenhimer/nes-runner> |
+| 2048gb | GB | Sanqui (Sanky)；tile 图形 beware | zlib | <https://github.com/Sanqui/2048-gb> |
+| Astro Attack | GB | Lars Weide (Fisch03) | MIT | <https://github.com/Fisch03/Astro-Attack> |
+| Rhythm Land | GB | martendo 与 eat_butt_loser_butt（Sinusoid Studios） | MIT | <https://github.com/sinusoid-studios/rhythm-land> |
+| Pirate's Folly | GB | Spencer Churchill (splch) | MIT | <https://github.com/splch/pirates-folly> |
+| Castle Platformer | SNES | The UnDisbeliever (Marcus Rowe)；美术 Jetrel (CC0) | MIT | <https://github.com/undisbeliever/castle_platformer> |
+| Gothicvania | SNES | Tom D (donth77)；美术改编自 ansimuz (CC0) | MIT | <https://github.com/donth77/snes-homebrew> |
+| Minesweeper MD | MD | Nightwolf-47 | MIT | <https://github.com/Nightwolf-47/Minesweeper-MD> |
+| Symbol ★ Merged | GBA | Guyeon Yu (copyrat90) | MIT（代码）/ CC BY-NC 4.0（图形）/ 其他素材逐项声明 | <https://github.com/copyrat90/sym_merged> |
 
 ## SHA256 校验值
 
@@ -62,6 +74,18 @@
 | Super Boss Gaiden | `0596bf1c08c74ca91c7576de28b8cf02a9a6ad86f8c581df2cc2efe557dfd4cc` |
 | Goodboy Advance | `d97af7cc03d809c3cc10da26e6a4051242136b8fef73988e3763b0a4977b6d1f` |
 | Metal Warrior 4: Agents of Metal | `be6f9df6fb798a8a26310d4f7e1c547f445c04c37a44ebbc4276d7a375a5172c` |
+| Emberfall: Lone Survivor（余烬独行） | `cebfa440658451eeb7ee3914fab59bec13180db0afd37f4a5c499150bbdd5209` |
+| Thwaite | `a2df24d9c9f72e56c2fdc4c703becc47a5700ad0158da8208247635ebeb3779c` |
+| RHDE: Furniture Fight | `b2c4748a5b3651e393572046daf126213653b58b55472cdfdf4b863834dd0241` |
+| Runner (nes-runner) | `1a67bfabdde2d96eacb04eb7f9d17e8da6c082d4976c318315fe31e2d19b4384` |
+| 2048gb | `3ea2376b15b34bd26b10e6b31d2753bf8b086098dbdb5ee84d9c0f03d66d3d7f` |
+| Astro Attack | `aabcb91396d7a7f92e5fa1bc016960e43e74a32c6a7a62dc9a33de9ab0c7d0d6` |
+| Rhythm Land | `820b4e543bc1afb80b66be81aca64f429e97c8c0f4b5377350353788381ab160` |
+| Pirate's Folly | `8c1870d9102c875ce499c2c96e4e063dacc103ac5a6679c11a0c07c748b4cb85` |
+| Castle Platformer | `8b325cbc3b5eee257b906f11b0a0bced2925c503293e9f242ca0492f23804df8` |
+| Gothicvania | `11d32045c69839309490676fe2dd46e3385806f79c8dad279c2d1f4ffa6027df` |
+| Minesweeper MD | `8bef8734a3cbeaa9aa8988082e0afedfe3d67d530dd3b362861ead8ed3c52cf6` |
+| Symbol ★ Merged | `d2b792f23af4be6c44374c26a3d5030369759dbe8f3944d774e85e869c5bdf40` |
 
 ## 逐项说明
 
@@ -212,6 +236,90 @@
 - 官方页面与下载：<https://cadaver.github.io/games.html>（`mw4gba.zip`，GBA V1.3）。
 - 分发的是官方 `mw4gba.gba`，仅重命名为 `metal-warrior-4.gba`，未修改。
 
+### Emberfall: Lone Survivor（余烬独行）
+
+- 版权：SvenKunkka（原创游戏、战斗像素图、竞技场与玩法代码）；GB Studio 引擎与保留的工作坊模板遵循其上游 MIT 声明。
+- 许可证：MIT License；仓库 `LICENSE` 与说明见 [`licenses/emberfall.txt`](./licenses/emberfall.txt)。
+- 官方发布：<https://github.com/SvenKunkka/emberfall-chromatic/releases/tag/v1.0.0>（`Emberfall.gbc`）。
+- **中文/国产原创**：中文标题与中文项目文档，作者为中文开发者；首版游戏内界面为英文（上游 README 已注明）。
+- 分发的是官方 v1.0.0 `Emberfall.gbc`，仅重命名为 `emberfall.gbc`，未修改。
+
+### Thwaite
+
+- 版权：© 2011, 2012, 2018 Damian Yerrick；额外音乐 Ludwig van Beethoven；原游戏概念 Dave Theurer / Atari（本作为原创 NES homebrew 实现）。
+- 许可证：GPL-3.0-or-later；完整文本见 [`licenses/thwaite.txt`](./licenses/thwaite.txt)。
+- 官方发布：<https://github.com/pinobatch/thwaite-nes/releases/tag/v0.04>（`thwaite.nes`）；部分非游戏专属源码文件按 zlib 风格许可发布。
+- 分发的是官方 v0.04 `thwaite.nes`，未修改。
+
+### RHDE: Furniture Fight
+
+- 版权：Copyright 2011-2016 Damian Yerrick。
+- 许可证：FSFAP（GNU All-Permissive License，基于 GNU All-Permissive 的授权声明）；文本见 [`licenses/rhde.txt`](./licenses/rhde.txt)。
+- 官方源码：<https://github.com/pinobatch/rhde-nes>；分发二进制来自 Homebrew Hub / NES homebrew database（<https://github.com/nesdev-org/homebrew-db> 的 `entries/rhde`）。
+- 分发的是 `rhde.nes`，未修改。
+
+### Runner (nes-runner)
+
+- 版权：Copyright 2019 Zorchenhimer。
+- 许可证：MIT License；完整文本见 [`licenses/nes-runner.txt`](./licenses/nes-runner.txt)。
+- 官方发布：<https://github.com/zorchenhimer/nes-runner/releases/tag/v1>（`runner.nes`）。
+- 分发的是官方 v1 `runner.nes`，仅重命名为 `nes-runner.nes`，未修改。
+
+### 2048gb
+
+- 版权：Copyright (c) 2014 Sanqui（Sanky）；tile 图形 by beware。
+- 许可证：zlib License；完整文本见 [`licenses/2048-gb.txt`](./licenses/2048-gb.txt)。
+- 官方源码：<https://github.com/Sanqui/2048-gb>；分发二进制来自 Homebrew Hub / Game Boy database（<https://github.com/gbdev/database> 的 `entries/2048gb`，`2048.gb`）。
+- 分发的是官方构建 `2048.gb`，仅重命名为 `2048-gb.gb`，未修改。
+
+### Astro Attack
+
+- 版权：Copyright (c) 2019 Lars Weide（Fisch03）。
+- 许可证：MIT License；完整文本见 [`licenses/astro-attack.txt`](./licenses/astro-attack.txt)。
+- 官方仓库与二进制：<https://github.com/Fisch03/Astro-Attack>（仓库内 `astroattack.gb`）。
+- 分发的是仓库内 `astroattack.gb`，仅重命名为 `astro-attack.gb`，未修改。
+
+### Rhythm Land
+
+- 版权：Copyright (c) 2021 martendo and eat_butt_loser_butt（Sinusoid Studios）。
+- 许可证：MIT License；完整文本见 [`licenses/rhythm-land.txt`](./licenses/rhythm-land.txt)。
+- 官方发布：<https://github.com/sinusoid-studios/rhythm-land/releases/tag/v1.0.1>（`rhythm-land.gb`）。
+- 分发的是官方 v1.0.1 `rhythm-land.gb`，未修改。
+
+### Pirate's Folly
+
+- 版权：Copyright (c) 2026 Spencer Churchill（splch）。
+- 许可证：MIT License；完整文本见 [`licenses/pirates-folly.txt`](./licenses/pirates-folly.txt)。
+- 官方发布：<https://github.com/splch/pirates-folly/releases/tag/latest>（滚动构建 `pirates_folly.gb`）。
+- 分发的是官方 `latest` 发布中的 `pirates_folly.gb`，仅重命名为 `pirates-folly.gb`，未修改。
+
+### Castle Platformer
+
+- 版权：Copyright (c) 2015 The UnDisbeliever（Marcus Rowe）；关卡与图形素材 Jetrel，CC0。
+- 许可证：MIT License；说明与完整文本见 [`licenses/castle-platformer.txt`](./licenses/castle-platformer.txt)。
+- 官方发布：<https://github.com/undisbeliever/castle_platformer/releases/tag/v1.04>（`Castle.Platformer.v1.04.zip`）。
+- 分发的是官方 v1.04 包内 `Castle Platformer (v1.04).sfc`，仅重命名为 `castle-platformer.sfc`，未修改。
+
+### Gothicvania
+
+- 版权：Copyright (c) 2026 Tom D（donth77）；美术改编自 ansimuz 的 GothicVania Cemetery（CC0）。
+- 许可证：MIT License；说明与完整文本见 [`licenses/gothicvania.txt`](./licenses/gothicvania.txt)。
+- 官方源码：<https://github.com/donth77/snes-homebrew>（`gothicvania/`，PVSnesLib 4.5.0）；仓库不提供预编译发布包，本仓库分发的是由该 MIT 源码构建的 512 KiB LoROM 镜像，未改动游戏内容。
+
+### Minesweeper MD
+
+- 版权：Copyright (c) 2024 Nightwolf-47。
+- 许可证：MIT License；完整文本见 [`licenses/minesweeper-md.txt`](./licenses/minesweeper-md.txt)。
+- 官方发布：<https://github.com/Nightwolf-47/Minesweeper-MD/releases/tag/v1.1.1>（`minesweeper-md-111.bin`）。
+- 分发的是官方 v1.1.1 `minesweeper-md-111.bin`，仅重命名为 `minesweeper-md.bin`，未修改。
+
+### Symbol ★ Merged
+
+- 版权：Copyright 2021 Guyeon Yu（copyrat90）。
+- 许可证：源代码 MIT / Expat；`graphics/` 与 `graphics_source/` 图形 CC BY-NC 4.0；`bg_splash1` / `bg_splash2` 为 CC BY-NC-ND 4.0；字体、音乐与音效按上游 `licenses/asset` 中逐项声明（含 Public Domain Certification、CC0 1.0、CC BY 3.0、CC BY-NC 3.0 及字体通知）。汇总与完整 MIT 文本见 [`licenses/sym-merged.txt`](./licenses/sym-merged.txt)，逐项原文见 <https://github.com/copyrat90/sym_merged/tree/main/licenses/asset>。
+- 官方源码与试玩：<https://github.com/copyrat90/sym_merged>、<https://copyrat90.itch.io/sym-merged>（GBJAM 2021 demo）；分发二进制来自 Homebrew Hub / GBA database（<https://github.com/gbadev-org/games> 的 `entries/sym-merged`，`sym_merged.gba`）。
+- 本仓库为免费、无广告、无付费墙的非商业项目，符合 CC BY-NC / CC BY-NC-ND 的非商业条件；分发的是未修改的 `sym_merged.gba`，仅重命名为 `sym-merged.gba`。
+
 ### 街机（Arcade）
 
 - 目前没有内置街机 ROM。FBNeo 核心可以运行用户自行导入的、来源合法的 `.zip` ROM set；本仓库不附带任何商业街机 ROM 或 BIOS。
@@ -225,4 +333,6 @@
 
 - 本仓库是免费、无广告、无付费墙的非商业项目，符合上述 CC BY-NC / BY-NC-SA 条款的非商业使用要求。
 - GPL / zlib / MIT / BSD / CC 组件各自的许可证继续适用于对应 ROM；标注 Freeware 的条目按作者公开免费发布的状态收录，本仓库整体不改变这些许可证。
+- Symbol ★ Merged 的代码为 MIT，图形为 CC BY-NC 4.0，启动插画为 CC BY-NC-ND 4.0，字体/音乐/音效按上游逐项声明；本仓库原样分发未修改 ROM，符合非商业使用条件。
+- 2026-12-19 扩充时优先检索了中文/国产原创 homebrew；未附明确再分发许可的国产项目（例如 Croco Cafe、Pocket Arcade、Moon Relay、TetrisMD）未收录。
 - 如作者要求下架某个 ROM，请提交 issue，我们会立即移除并更新 `manifest.json` 与哈希。

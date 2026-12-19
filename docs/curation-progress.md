@@ -150,3 +150,21 @@
 - **横屏顶部导航栏**：`(orientation: landscape) and (max-height: 560px)` 下 `.player-bar` 改成绝对定位并默认 `translateY(-112%)` 收起；顶部正中悬浮「☰ 菜单」按钮（`#player-bar-toggle`）可唤起，栏内新增「▴」收起按钮（`#player-bar-hide`）；打开游戏时重置为收起并继续调用 `requestFullscreen()`。
 - **移除销量经典**：按主人要求删除「销量经典」入口：移除 `public/roms/classics.json`、`src/lib/classics.ts`、`src/ui/classicCover.ts`、`RomMeta.classicId` / `bindClassicRom`、经典卡片与商业 ROM 导入弹窗、tab/notice、SW 预缓存条目与相关 CSS；首页只保留「免费精选」。`vite.config.ts`、`README.md` 与帮助文案同步更新。
 - **验证**：`pnpm verify`、`pnpm build` 退出码 0；`pnpm smoke`（`BASE_URL=http://127.0.0.1:4321/`）通过、`consoleErrors: []`；首页 390/360/1280 无溢出、`.featured-card` 21 张、`.classic-card` 0 张；播放器布局脚本 `tmp/pad-layout-check2.mjs` 通过：横屏 L/R 在左上/右上、Start/Select 居中、导航栏 y=-57 → 点击菜单 y=0 → 收起 y=-57。
+
+### 2026-12-19 · 第 8 块：免费精选扩充（国产/中文优先，33 款）
+
+- **检索过程（约 15 分钟）**：用 GitHub 仓库 / 代码检索与 README 批量扫描（GB Studio、GBC、NES/FC、GBA、SNES/SFC、MD/SGDK、自制 ROM、开源/原创、中文等关键词，含 `topic:gbstudio`、`topic:gb-studio`、`topic:gameboy-homebrew` 等主题）、Homebrew Hub 数据库（`gbdev/database`、`gbadev-org/games`、`nesdev-org/homebrew-db`）及 itch.io 搜索页（经 Jina reader）核对官方发布、源码与许可证。未重下前一轮候选，直接复用 `tmp/new-rom-candidates/` 与 `tmp/licenses-fetched/`。
+- **国产/中文条目**：
+  - 收录《Emberfall: Lone Survivor（余烬独行）》（GBC，128 KiB，SvenKunkka，`SvenKunkka/emberfall-chromatic`，MIT）：原创像素动作生存，v1.0.0 官方发布 `Emberfall.gbc`（SHA256 `cebfa440…`）；中文标题与中文项目文档，首版游戏内界面为英文；仓库 LICENSE 文本与上游 GB Studio / 工作坊模板说明见 `licenses/emberfall.txt`。
+  - 找到但**未收录**的国产项目（均缺明确允许第三方再分发的许可证 / 声明）：Croco Cafe（LiangYuYU29，GBC 4 MiB 中文版，无 LICENSE）、Pocket Arcade / `fxp/pocket-arcade`（12 款中文自制 GB/FC/SFC/MD/GBA/PCE 游戏，仓库无游戏许可证）、Moon Relay / `zhuzhe1983/retroOne`（GBA，仓库无独立许可证）、TetrisMD / `NeroJin/TetrisMD`（MD，无许可证且无发布二进制）。未使用任何商业游戏汉化、ROM hack 或来源不明 fan game。
+- **其余 11 款（前一轮已验证候选 + 许可证补查）**：Thwaite（NES，GPL-3.0-or-later，v0.04 官方 `thwaite.nes`）、RHDE: Furniture Fight（NES，FSFAP，Homebrew Hub `rhde.nes`）、Runner (nes-runner)（NES，MIT，v1 官方 `runner.nes`）、2048gb（GB，zlib，Homebrew Hub `2048.gb`）、Astro Attack（GB，MIT，仓库 `astroattack.gb`）、Rhythm Land（GB，MIT，v1.0.1）、Pirate's Folly（GB，MIT，`latest` 滚动发布）、Castle Platformer（SNES，MIT，v1.04 zip）、Gothicvania（SNES，MIT，由 `donth77/snes-homebrew` 源码构建，仓库无预编译包）、Minesweeper MD（MD，MIT，v1.1.1）、Symbol ★ Merged（GBA，MIT 代码 + CC BY-NC 4.0 图形等，Homebrew Hub 官方 `sym_merged.gba`）。`2048gb`、`rhde`、`sym-merged` 等使用 Homebrew Hub 收录文件；SHA256 与候选 / 官方发布逐一核对。
+- **落盘**：12 个 ROM 写入 `public/roms/{nes,gb,snes,md,gba}/`；12 份许可证说明写入 `public/roms/licenses/`；`manifest.json` 追加 12 条并重算 `totalSize=19027384`（33 款：NES×8、GB×9、GBA×5、SNES×6、MD×5），`generatedAt=2026-12-19`；`CREDITS.md` 增补清单、SHA256 表与逐项说明；既有 21 款条目与文件未改动。
+- **封面与 EmulatorJS 实测**：本地 Vite dev（`127.0.0.1:4321`）逐款用 `tmp/capture-via-pad.mjs` 上传最终 ROM、等待真实核心 `started`、发送 Start/方向/A/B 后截图，12/12 返回 `ok:true`；`tmp/compose-covers.mjs` 生成 12 张 640×400 WebP（8,854–46,206 bytes，均 ≤180 KiB）。捕捉统计：除 Gothicvania 首抓（sd=6、2 色，偏暗）外均正常；Gothicvania 用 `tmp/recapture-one.mjs` 重新以标题→Start→等待→方向分阶段抓取，选中 `1-start`（mean 17.5、nonBlack 18.0%、50 色，血月墓园骑士与骷髅画面）。封面联系表 `tmp/new-covers-contact.png` 目视确认 12 张均为对应游戏画面，无黑屏 / 纯色。
+- **验证命令**：
+  - `pnpm verify`：退出码 0；33 款全部通过（平台覆盖 NES×8、GB×9、GBA×5、SNES×6、MD×5；总大小 18.15 MiB），`tsc --noEmit` 无错误。
+  - `pnpm build`：退出码 0；`dist/roms/manifest.json` 为 33 款，新增 ROM / 封面 / 许可证均在 `dist/roms/`；`dist/sw.js` 不含 ROM 二进制预缓存（仅 `roms/licenses/anguna.txt` 等元数据）。
+  - 静态服务：`vite preview --host 127.0.0.1 --port 4321`（`dist/`）。注：`python3 -m http.server` 在 33 张封面并发请求下会重置部分连接（控制台 `ERR_CONNECTION_RESET`），改用 Vite preview 后复测正常。
+  - `BASE_URL=http://127.0.0.1:4321/ SCREENSHOT_DIR=tmp/final-smoke6 pnpm smoke`：退出码 0；`featuredCount: 33`、`platformFilters: 6`、`consoleErrors: []`；截图 `tmp/final-smoke6/01-home.png`、`tmp/final-smoke6/02-library.png`。
+  - 生产构建额外交互检查（`tmp/prod-launch-check.mjs`）：首页 33 张卡片、33 张封面全部加载为 640×400；点击《余烬独行》后 `/roms/gb/emberfall.gbc` 返回 200，EmulatorJS `gambatte` 核心 `started: true`，ROM 写入 `mz-retro-roms-181e5d0e6cab` 缓存；`errors: []`、`failed: []`。
+- **未改动**：播放器 / 虚拟手柄 / 经典移除相关源码与既有 21 款 ROM 未改动；未引入依赖。
+- **提交与部署**：本轮仅提交 `public/roms/`（12 ROM、12 封面、12 许可证、`manifest.json`、`CREDITS.md`）、`README.md` 与 `docs/curation-progress.md`；推送 `origin main` 后等待 GitHub Pages 部署，再用 `curl` 校验线上 `manifest.json` 含新增曲目与 ROM 文件。
