@@ -129,3 +129,16 @@
   - `classics.json` 条目字段只有 `id,title,year,sales,rank`（平台级另有 heading/methodology/metricLabel）；不含 `http(s)` URL、`.nes/.zip` 等 ROM 文件引用；封面全部前端程序化生成。
   - `dist/sw.js` 预缓存 16 项，其中 `./roms/` 仅 `manifest.json`、`classics.json`、`CREDITS.md`、`licenses/anguna.txt`；ROM 二进制 0 个。
 - **遗留 / 边界**：FBNeo 街机核心未做真实启动（无合法公开测试 set；按键布局已 DOM 验证）；实体手柄与触屏手感/震动马达未在真实硬件上验证；iOS Safari 全屏/横屏锁定受限（已降级为窗口内 + 底部虚拟手柄）；`feature-check` 仍有既有无头 Wake Lock 权限日志。
+
+
+### 2026-12-19 · 第 6 块：返工（移动端换行 / 封面）
+
+- **换行与对齐**：
+  - 390px 手机首页的精选卡与销量经典卡改为单列横向卡（封面在左 128px、信息在右），标题统一预留 2 行高度并最多 2 行省略，按钮改为同一行不再竖排；销量经典 meta 缩短为 `No.x · 年份 · 销量` 且单行省略，不再折行。
+  - 首屏说明和区块副标题缩短一版，`text-wrap: pretty` 避免孤字；hero 文案不再出现把 ROM 单独折到下一行的情况。
+  - 结果（`tmp/final-layout-verify.mjs`，390 / 360 / 1280）：无横向溢出；390 首页 21 张精选卡高度全部 100px、60 张经典卡高度全部 152px（两两对齐），`metaWrap: 0`，卡片标题无溢出裁切异常。
+- **封面**：
+  - 免费精选的 15 款 GB/GBA/MD/NES/SNES 旧封面重新抓图（通过虚拟手柄 postMessage 发送 Start/方向/A/B，截取进入游戏后的画面），再用「模糊背景 + 居中原画面」统一组合成 640×400 WebP；tank-battle 与 horizontal-shooter 新抓图过暗，保留旧封面。
+  - `src/ui/classicCover.ts` 新增 `buildScene()`：按标题关键词生成太空/赛道/格斗/解谜/篮球/冒险/平台/吃豆/青蛙/打鸭/木桶等像素场景，叠在原有平台纹样与文字之上；移动端经典卡封面只保留场景、平台与 No. 角标。
+  - 验证：390/360/1280 下 `classic-cover__scene` 60/60 渲染；21 张免费封面懒加载滚动后全部 `complete && naturalWidth > 0`，无 console error。
+- **回归**：`pnpm verify`、`pnpm build`、`BASE_URL=http://127.0.0.1:4321/ SCREENSHOT_DIR=tmp/final-smoke2 pnpm smoke` 均退出码 0；`consoleErrors: []`。

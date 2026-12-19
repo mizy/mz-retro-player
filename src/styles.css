@@ -339,6 +339,7 @@ button {
   color: var(--muted);
   font-size: 13px;
   line-height: 1.6;
+  text-wrap: pretty;
 }
 
 .home-hero__actions {
@@ -724,10 +725,12 @@ button {
 .featured-card__title {
   margin: 0;
   min-width: 0;
+  min-height: calc(2 * 1.35em);
   color: var(--text);
   font-size: 14px;
   font-weight: 700;
   line-height: 1.35;
+  text-wrap: pretty;
   display: -webkit-box;
   overflow: hidden;
   -webkit-line-clamp: 2;
@@ -1935,20 +1938,41 @@ body.player-open {
   }
 
   .builtin-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .featured-card {
+    flex-direction: row;
+  }
+
+  .featured-card__art {
+    flex: 0 0 128px;
+    width: 128px;
+    aspect-ratio: auto;
+    min-height: 96px;
+  }
+
+  .featured-card__body {
+    gap: 8px;
+    padding: 10px 12px;
+    min-width: 0;
   }
 
   .featured-card__title {
-    font-size: 13px;
+    font-size: 13.5px;
+    text-wrap: balance;
   }
 
   .featured-card__actions {
-    flex-direction: column;
+    flex-direction: row;
   }
 
   .featured-card__actions .btn {
-    width: 100%;
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 8px;
+    font-size: 11px;
   }
 
   .storage-panel {
@@ -2186,13 +2210,15 @@ body.player-open {
   z-index: 1;
   opacity: 0.2;
   pointer-events: none;
-  background: repeating-linear-gradient(
-    180deg,
-    rgba(0, 0, 0, 0.24) 0,
-    rgba(0, 0, 0, 0.24) 1px,
-    transparent 1px,
-    transparent 4px
-  );
+  background:
+    linear-gradient(180deg, transparent 42%, rgba(4, 6, 10, 0.72)),
+    repeating-linear-gradient(
+      180deg,
+      rgba(0, 0, 0, 0.24) 0,
+      rgba(0, 0, 0, 0.24) 1px,
+      transparent 1px,
+      transparent 4px
+    );
 }
 
 .classic-cover__top {
@@ -2302,22 +2328,27 @@ body.player-open {
 .classic-card__title {
   margin: 0;
   min-width: 0;
+  min-height: calc(2 * 1.35em);
   display: -webkit-box;
   overflow: hidden;
   color: var(--text);
   font-size: 14px;
   font-weight: 700;
   line-height: 1.35;
+  text-wrap: pretty;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
 }
 
 .classic-card__meta {
   margin: 6px 0 0;
+  overflow: hidden;
   color: var(--muted);
   font-family: var(--mono);
   font-size: 10px;
   line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .classic-card__actions {
@@ -2902,26 +2933,61 @@ body.player-open {
   }
 
   .classic-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .classic-card__main {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .classic-cover {
+    flex: 0 0 128px;
+    width: 128px;
+    aspect-ratio: auto;
+    min-height: 104px;
+    padding: 8px;
+  }
+
+  .classic-cover__body {
+    display: none;
+  }
+
+  .classic-cover__monogram {
+    top: auto;
+    right: 8px;
+    bottom: 6px;
+    font-size: 32px;
+  }
+
+  .classic-cover__rank {
+    min-height: 20px;
+    padding: 0 6px;
+    font-size: 11px;
   }
 
   .classic-card__body {
-    padding: 10px 11px 6px;
+    flex: 1;
+    min-width: 0;
+    padding: 10px 12px 8px;
   }
 
   .classic-card__title {
-    font-size: 13px;
+    font-size: 13.5px;
+    text-wrap: balance;
   }
 
   .classic-card__actions {
-    flex-direction: column;
-    align-items: stretch;
-    padding: 6px 11px 12px;
+    flex-direction: row;
+    align-items: center;
+    padding: 0 12px 10px;
   }
 
   .classic-card__status {
-    text-align: center;
+    white-space: nowrap;
+    text-align: right;
   }
 
   .player-pad {

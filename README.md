@@ -45,7 +45,7 @@ pnpm verify          # check:builtin + tsc --noEmit
 
 首页「选一盘开玩」提供两个 tab：**免费精选（21）** 与 **销量经典（60）**，共用平台筛选与搜索。销量经典数据位于 [`public/roms/classics.json`](./public/roms/classics.json)，每个平台 10 条，卡片展示：
 
-- 程序化封面卡（平台配色 + SVG 几何纹样 + 标题 / 发行年 / 排名 / 销量或营收估算，按条目 id 稳定生成，每款都有辨识度）；
+- 程序化封面卡（平台配色 + 按标题关键词生成的像素小场景 + SVG 几何纹样 + 标题 / 发行年 / 排名 / 销量或营收估算，按条目 id 稳定生成，每款都有辨识度）；
 - 标题、平台标签、`No.1…No.10`、年份与公开销量/营收估算。
 
 ### 口径说明
@@ -105,7 +105,7 @@ pnpm verify          # check:builtin + tsc --noEmit
 
 逐款作者、官方发布链接、许可证说明与 SHA256 见 [`public/roms/CREDITS.md`](./public/roms/CREDITS.md)；机器可读清单位于 [`public/roms/manifest.json`](./public/roms/manifest.json)。
 
-免费精选的每款内置 ROM 在 manifest 中都有 `cover` 字段，指向 `public/roms/covers/<id>.webp`。这些封面由本地 preview + EmulatorJS 实际运行对应 ROM 后捕获标题页或开场画面，统一为 640×400 WebP；图片加载失败时，精选卡片和卡带架会回退到原来的程序化平台图。销量经典的封面不使用任何图片文件，全部由 `src/ui/classicCover.ts` 前端程序化生成。
+免费精选的每款内置 ROM 在 manifest 中都有 `cover` 字段，指向 `public/roms/covers/<id>.webp`。这些封面由本地 preview + EmulatorJS 实际运行对应 ROM 后捕获标题页或游戏画面（GB/GBA/MD 等手持平台按下 Start 后截取游戏画面），统一组合为 640×400 WebP；图片加载失败时，精选卡片和卡带架会回退到原来的程序化平台图。销量经典的封面不使用任何图片文件，全部由 `src/ui/classicCover.ts` 前端程序化生成（含按标题关键词生成的像素场景）。
 
 ### 授权说明
 
@@ -436,7 +436,7 @@ BASE_URL=http://127.0.0.1:5173/ TEST_ROM=tmp/test-roms/nestest.nes \
 - **触屏虚拟手柄**（Playwright 移动模拟 + CDP 真实多指触摸事件）：EmulatorJS 自带触屏面板 `display: none`、无可见十字键；摇杆死区不触发输入、8 向（含「up right」「down left」）正确、松手回中并发送释放；按键进入 `is-pressed` 按压态并调用 `simulateInput`（与键盘映射同索引）；长按只震动一次；摇杆+按键多指同时操作正常；键盘 `Z` / 方向键映射未被破坏。
 - **触感设置**：按压反馈与震动可独立关闭；关闭按压反馈后视觉按压态消失但输入/震动仍在；关闭震动后 `navigator.vibrate` 不再被调用；刷新后设置保持（localStorage）；不支持 `navigator.vibrate` 时开关禁用并显示「不支持」；桌面端默认隐藏、可用「屏幕手柄」开关调试显示；「手柄未连接」状态保留。
 - **平台布局**：NES / GB / SNES / GBA / MD / Arcade 分别只渲染规定按键（GB/NES 4 键、SNES 8 键、GBA 6 键、MD 4 键、Arcade 6 键），无多余键。
-- **移动端布局**：390×844 竖屏与 844×390 横屏均无横向溢出；手柄位于底部/左右下角，画面中心未被遮挡；竖屏首页无溢出、销量经典 2 列。
+- **移动端布局**：390×844 竖屏与 844×390 横屏均无横向溢出；手柄位于底部/左右下角，画面中心未被遮挡；竖屏首页无溢出，精选卡与销量经典卡改为单列横向卡（封面左、信息右，标题统一 2 行高度，行内按钮不换行）。
 - **命令结果**：`pnpm verify`、`pnpm build`、`pnpm smoke`（`BASE_URL` 指向测试静态服务器，`SCREENSHOT_DIR=tmp/final-smoke` 避免覆盖旧截图）、`node scripts/feature-check.mjs` 全部退出码 0；`feature-check` 仅有已知无头浏览器 Wake Lock 权限拒绝日志。`check-builtin-roms.mjs` 21 款全部通过（14.19 MiB）。
 - **合规**：`public/roms/` 内 21 个 ROM 二进制均与 manifest 一一对应且为免费 homebrew；`classics.json` 仅含 `id/title/year/sales/rank`，无 URL、无 ROM 文件字段；`dist/sw.js` 预缓存 0 个 ROM 二进制；`manifest.json` / 既有 21 款 ROM / CREDITS / 封面未改动。
 

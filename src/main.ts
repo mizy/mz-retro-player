@@ -264,7 +264,7 @@ function renderClassicCard(entry: ClassicEntry): HTMLElement {
   const meta = make(
     "p",
     "classic-card__meta",
-    `No.${entry.rank} · ${entry.year} · ${entry.metricLabel} ${entry.sales}`,
+    `No.${entry.rank} · ${entry.year} · ${entry.sales}`,
   );
   body.append(titleRow, meta);
   main.append(cover, body);
