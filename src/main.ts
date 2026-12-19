@@ -24,6 +24,7 @@ import {
   romFileName,
   type BuiltinRom,
 } from "./lib/builtinRoms";
+import { extractRomsFromZip } from "./lib/zip";
 import { formatBytes } from "./lib/format";
 import { getStorageSnapshot, requestPersistentStorage } from "./lib/storage";
 import { saveTokenForRom } from "./lib/saveIdentity";
@@ -443,6 +444,41 @@ async function reloadLibrary(): Promise<void> {
   render();
 }
 
+/** 普通文件直接导入；ZIP 先看里面有没有 ROM（有则按压缩包目录批量导入，没有则当作街机 .zip 单文件导入）。 */
+async function importFilesWithZips(files: File[]): Promise<void> {
+  if (files.length === 0) return;
+  if (isPlayerOpen()) {
+    toast("请先退出模拟器再导入 ROM", "warning");
+    return;
+  }
+  const expanded: File[] = [];
+  let extractedCount = 0;
+  let failedZips = 0;
+  for (const file of files) {
+    if (/\.zip$/i.test(file.name)) {
+      try {
+        const entries = await extractRomsFromZip(file);
+        if (entries.length > 0) {
+          expanded.push(...entries.map((entry) => entry.file));
+          extractedCount += entries.length;
+          continue;
+        }
+      } catch (error) {
+        console.warn("zip extract failed", file.name, error);
+        failedZips += 1;
+      }
+    }
+    expanded.push(file);
+  }
+  if (extractedCount > 0) {
+    toast(`已从压缩包解出 ${extractedCount} 个 ROM，开始导入…`, "info", 3200);
+  }
+  if (failedZips > 0) {
+    toast(`${failedZips} 个 ZIP 无法解压，已按普通文件处理`, "warning", 4200);
+  }
+  await importFiles(expanded);
+}
+
 async function importFiles(files: File[]): Promise<void> {
   if (files.length === 0) return;
   if (isPlayerOpen()) {
@@ -609,6 +645,7 @@ function buildHelpContent(focusPlatform?: PlatformId): void {
   const quickList = make("ul", "help-list");
   for (const text of [
     "免费精选点「开始玩」会按需下载并缓存，已缓存后秒开。",
+    "可以一次拖入多个 ROM；也可以拖入 ZIP，会自动解出里面的 ROM 批量导入（街机 ZIP 仍按单个游戏导入）。",
     "也可以拖入或「导入 ROM」多选自己的卡带；首次启动需要联网加载模拟器。",
   ]) {
     quickList.appendChild(make("li", undefined, text));
@@ -724,7 +761,7 @@ function bindUi(): void {
   fileInput.addEventListener("change", () => {
     const files = Array.from(fileInput.files ?? []);
     fileInput.value = "";
-    void importFiles(files);
+    void importFilesWithZips(files);
   });
 
   for (const id of ["empty-help-btn", "library-help-btn"]) {
@@ -785,7 +822,7 @@ function bindUi(): void {
     dragDepth = 0;
     dragOverlay.hidden = true;
     const files = Array.from(event.dataTransfer?.files ?? []);
-    void importFiles(files);
+    void importFilesWithZips(files);
   });
 
   // 防止在页面其它区域误拖文件导致浏览器直接打开 ROM。

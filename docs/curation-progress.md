@@ -168,3 +168,11 @@
   - 生产构建额外交互检查（`tmp/prod-launch-check.mjs`）：首页 33 张卡片、33 张封面全部加载为 640×400；点击《余烬独行》后 `/roms/gb/emberfall.gbc` 返回 200，EmulatorJS `gambatte` 核心 `started: true`，ROM 写入 `mz-retro-roms-181e5d0e6cab` 缓存；`errors: []`、`failed: []`。
 - **未改动**：播放器 / 虚拟手柄 / 经典移除相关源码与既有 21 款 ROM 未改动；未引入依赖。
 - **提交与部署**：本轮仅提交 `public/roms/`（12 ROM、12 封面、12 许可证、`manifest.json`、`CREDITS.md`）、`README.md` 与 `docs/curation-progress.md`；推送 `origin main` 后等待 GitHub Pages 部署，再用 `curl` 校验线上 `manifest.json` 含新增曲目与 ROM 文件。
+
+
+### 2026-12-19 · 第 8 块：ZIP 批量导入
+
+- `src/lib/zip.ts`：纯前端 ZIP 解析（EOCD / 中央目录 / 本地头，支持 store 与 deflate，`DecompressionStream("deflate-raw")`；UTF-8 与 GBK 文件名回退），只提取可识别扩展名的控制台 ROM，跳过目录、隐藏文件、`__MACOSX`、加密条目与嵌套 zip；单个 ZIP 与解压总量上限 512 MB。
+- `main.ts`：文件选择与拖拽统一走 `importFilesWithZips()`；ZIP 内找到 ROM 就批量导入并提示数量，找不到（或无效）则回落为普通 `.zip`（街机 ROM set）导入。帮助弹窗补充说明。
+- 验证：Node 生成含 `NES/nestest.nes`、`GB/dmg-acid2.gb`、`readme.txt` 的 `bundle.zip`，浏览器导入后卡带架出现 2 条（nestest / NES、dmg-acid2 / GB），无 console error；仅含 `sf2.23` 的 `arcade.zip` 回落导入为 1 条 ARC 卡带。`pnpm verify`、`pnpm build`、`pnpm smoke` 通过。
+- 说明：不给任何盗版 ROM 站点或合集提供下载/抓取；ZIP 导入只处理用户自己已有且有权使用的文件。
