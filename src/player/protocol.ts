@@ -1,5 +1,25 @@
 import type { PlatformId } from "../lib/platforms";
 
+/** 虚拟手柄控制位（与 EmulatorJS 默认键盘映射一致，见 `keymap.ts`）。 */
+export type PadControl =
+  | "up"
+  | "down"
+  | "left"
+  | "right"
+  | "a"
+  | "b"
+  | "x"
+  | "y"
+  | "l"
+  | "r"
+  | "start"
+  | "select";
+
+export interface PlayerInputPayload {
+  control: PadControl;
+  pressed: boolean;
+}
+
 export type PlayerAction =
   | "toggle-pause"
   | "toggle-fast-forward"
@@ -8,6 +28,7 @@ export type PlayerAction =
   | "export-state"
   | "import-state"
   | "flush-sram"
+  | "input"
   | "exit";
 
 export interface PlayerCommand {
@@ -38,7 +59,23 @@ export interface PlayerHotkeyEvent {
   action: "save-state" | "load-state" | "screenshot";
 }
 
-export type PlayerChildMessage = PlayerResponse | PlayerStatusEvent | PlayerHotkeyEvent;
+export type PlayerProgressPhase = "download" | "verify" | "cache" | "done" | "emulator";
+
+export interface PlayerProgressEvent {
+  type: "progress";
+  phase: PlayerProgressPhase;
+  loaded?: number;
+  total?: number | null;
+  percent?: number | null;
+  fromCache?: boolean;
+  message?: string;
+}
+
+export type PlayerChildMessage =
+  | PlayerResponse
+  | PlayerStatusEvent
+  | PlayerHotkeyEvent
+  | PlayerProgressEvent;
 
 export interface PlayerSessionContext {
   platform: PlatformId;

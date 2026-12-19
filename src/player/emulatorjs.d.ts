@@ -5,6 +5,7 @@ interface EjsGameManager {
   loadSaveFiles(): void;
   toggleFastForward(enabled: number): void;
   setFastForwardRatio(ratio: number): void;
+  simulateInput(player: number, index: number, value: number): void;
   FS: {
     syncfs(populate: boolean, callback: (error?: unknown) => void): void;
     writeFile?(path: string, data: Uint8Array): void;
@@ -35,6 +36,8 @@ interface EjsEmulator {
     upscale?: number,
   ): void;
   textElem?: HTMLElement;
+  /** EmulatorJS 的键位表：controls[player][retroPadIndex].value 为 keyCode。 */
+  controls?: Record<string, Record<string, { value?: unknown; value2?: unknown }>>;
 }
 
 interface Window {

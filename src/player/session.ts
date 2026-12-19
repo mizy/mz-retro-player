@@ -6,12 +6,18 @@ import { builtinSaveToken, saveTokenForRom } from "../lib/saveIdentity";
 import { extensionOf, getPlatform, type PlatformId } from "../lib/platforms";
 import { toast } from "../ui/feedback";
 import type {
+  PadControl,
   PlayerAction,
   PlayerChildMessage,
   PlayerCommand,
+  PlayerProgressEvent,
   PlayerResponse,
   PlayerStatus,
 } from "./protocol";
+import {
+  createVirtualGamepad,
+  type VirtualGamepadController,
+} from "./virtualGamepad";
 
 type SessionCallbacks = {
   onClosed?: () => void;
@@ -59,6 +65,7 @@ let closing = false;
 let childReady = false;
 let listenersBound = false;
 let buttonsBound = false;
+let virtualPad: VirtualGamepadController | null = null;
 
 function byId<T extends HTMLElement>(id: string): T {
   const element = document.getElementById(id);
@@ -73,9 +80,25 @@ function playerElements() {
     title: byId<HTMLElement>("player-title"),
     platform: byId<HTMLElement>("player-platform"),
     loading: byId<HTMLElement>("player-loading"),
+    loadingKicker: byId<HTMLElement>("loading-kicker"),
     loadingTitle: byId<HTMLElement>("loading-title"),
     loadingDetail: byId<HTMLElement>("loading-detail"),
     loadingErrorActions: byId<HTMLElement>("loading-error-actions"),
+    loadingProgress: byId<HTMLElement>("loading-progress"),
+    loadingProgressBar: byId<HTMLElement>("loading-progress-bar"),
+    loadingProgressFill: byId<HTMLElement>("loading-progress-fill"),
+    loadingProgressStage: byId<HTMLElement>("loading-progress-stage"),
+    loadingProgressPercent: byId<HTMLElement>("loading-progress-percent"),
+    loadingProgressBytes: byId<HTMLElement>("loading-progress-bytes"),
+    loadingProgressSteps: byId<HTMLElement>("loading-progress-steps"),
+    touchSettings: byId<HTMLButtonElement>("player-touch-settings"),
+    padSettings: byId<HTMLElement>("pad-settings"),
+    padSettingsClose: byId<HTMLButtonElement>("pad-settings-close"),
+    playerPad: byId<HTMLElement>("player-pad"),
+    padStick: byId<HTMLElement>("pad-stick"),
+    padKnob: byId<HTMLElement>("pad-knob"),
+    padActions: byId<HTMLElement>("pad-actions"),
+    padVibrateHint: byId<HTMLElement>("pad-vibrate-hint"),
     status: byId<HTMLElement>("player-status"),
     back: byId<HTMLButtonElement>("player-back"),
     pause: byId<HTMLButtonElement>("player-pause"),
@@ -103,21 +126,36 @@ function setStatus(text: string): void {
   status.textContent = text;
 }
 
+function hideLoadingProgress(): void {
+  const { loadingProgress, loadingProgressBar, loadingProgressFill } = playerElements();
+  loadingProgress.hidden = true;
+  loadingProgressBar.classList.remove("is-determinate");
+  loadingProgressBar.classList.add("is-indeterminate");
+  loadingProgressFill.style.width = "";
+}
+
 function showLoading(title: string, detail: string): void {
-  const { loading, loadingTitle, loadingDetail, loadingErrorActions } = playerElements();
+  const { loading, loadingKicker, loadingTitle, loadingDetail, loadingErrorActions } =
+    playerElements();
   loading.hidden = false;
+  loadingKicker.textContent = "加载中";
   loadingTitle.textContent = title;
   loadingDetail.textContent = detail;
   loadingErrorActions.hidden = true;
+  hideLoadingProgress();
 }
 
-function showError(message: string): void {
-  const { loading, loadingTitle, loadingDetail, loadingErrorActions } = playerElements();
+function showError(message: string, title = "核心启动失败"): void {
+  const { loading, loadingKicker, loadingTitle, loadingDetail, loadingErrorActions } =
+    playerElements();
+  const isDownloadError = title === "下载失败";
   loading.hidden = false;
-  loadingTitle.textContent = "核心启动失败";
+  loadingKicker.textContent = isDownloadError ? "下载 / 校验" : "启动失败";
+  loadingTitle.textContent = title;
   loadingDetail.textContent = message;
   loadingErrorActions.hidden = false;
-  setStatus("启动失败");
+  hideLoadingProgress();
+  setStatus(title);
   if (bootTimer) {
     window.clearTimeout(bootTimer);
     bootTimer = null;
@@ -127,10 +165,138 @@ function showError(message: string): void {
 function hideLoading(): void {
   const { loading } = playerElements();
   loading.hidden = true;
+  hideLoadingProgress();
   if (bootTimer) {
     window.clearTimeout(bootTimer);
     bootTimer = null;
   }
+}
+
+interface LoadingProgressView {
+  mode: "determinate" | "indeterminate";
+  percent?: string;
+  stage: string;
+  bytes?: string;
+  steps?: string;
+}
+
+function setLoadingProgress(view: LoadingProgressView): void {
+  const elements = playerElements();
+  const {
+    loadingProgress,
+    loadingProgressBar,
+    loadingProgressFill,
+    loadingProgressStage,
+    loadingProgressPercent,
+    loadingProgressBytes,
+    loadingProgressSteps,
+  } = elements;
+  loadingProgress.hidden = false;
+  loadingProgressStage.textContent = view.stage;
+  loadingProgressPercent.textContent = view.percent ?? "";
+  loadingProgressBytes.textContent = view.bytes ?? "";
+  loadingProgressSteps.textContent = view.steps ?? "下载 → 校验 → 启动模拟器";
+  loadingProgressBar.classList.toggle("is-determinate", view.mode === "determinate");
+  loadingProgressBar.classList.toggle("is-indeterminate", view.mode === "indeterminate");
+  const percentValue = Number((view.percent ?? "").replace("%", ""));
+  loadingProgressFill.style.width =
+    view.mode === "determinate" && Number.isFinite(percentValue)
+      ? `${Math.max(0, Math.min(100, percentValue))}%`
+      : "";
+  loadingProgressBar.setAttribute(
+    "aria-valuenow",
+    view.mode === "determinate" && Number.isFinite(percentValue)
+      ? String(Math.round(percentValue))
+      : "",
+  );
+}
+
+function handleProgress(message: PlayerProgressEvent): void {
+  if (!active) return;
+  const { loading, loadingKicker, loadingTitle, loadingDetail } = playerElements();
+  if (message.phase === "download") {
+    const loaded = message.loaded ?? 0;
+    const total = message.total ?? null;
+    const percent = message.percent ?? null;
+    loading.hidden = false;
+    loadingKicker.textContent = "下载 ROM";
+    loadingTitle.textContent = "正在下载游戏…";
+    loadingDetail.textContent =
+      total !== null
+        ? `${formatBytes(loaded)} / ${formatBytes(total)}`
+        : `已下载 ${formatBytes(loaded)}（正在接收数据）`;
+    setLoadingProgress({
+      mode: percent === null ? "indeterminate" : "determinate",
+      percent: percent === null ? undefined : `${percent}%`,
+      stage: percent === null ? "下载中（不确定进度）" : `下载 ${percent}%`,
+      bytes:
+        total !== null
+          ? `${formatBytes(loaded)} / ${formatBytes(total)}`
+          : `已下载 ${formatBytes(loaded)}`,
+      steps: "下载 → 校验 → 启动模拟器",
+    });
+    setStatus(percent === null ? "下载中" : `下载 ${percent}%`);
+    return;
+  }
+  if (message.phase === "verify") {
+    const loaded = message.loaded ?? 0;
+    const total = message.total ?? loaded;
+    const fromCache = Boolean(message.fromCache);
+    loading.hidden = false;
+    loadingKicker.textContent = fromCache ? "已缓存" : "校验";
+    loadingTitle.textContent = fromCache ? "已缓存 · 秒开" : "正在校验 ROM…";
+    loadingDetail.textContent = fromCache
+      ? "本机已有缓存，正在校验 SHA-256"
+      : "下载完成，正在校验 SHA-256";
+    setLoadingProgress({
+      mode: "determinate",
+      percent: "100%",
+      stage: fromCache ? "已缓存 · 校验 SHA-256" : "校验 SHA-256",
+      bytes: `${formatBytes(loaded)} / ${formatBytes(total)}`,
+      steps: "下载 → 校验 → 启动模拟器",
+    });
+    setStatus(fromCache ? "校验缓存" : "校验中");
+    return;
+  }
+  if (message.phase === "cache") {
+    loading.hidden = false;
+    loadingKicker.textContent = "缓存";
+    loadingTitle.textContent = "正在写入缓存…";
+    loadingDetail.textContent = "保存到本机，下次可秒开";
+    setLoadingProgress({
+      mode: "determinate",
+      percent: "100%",
+      stage: "写入本机缓存",
+      steps: "下载 → 校验 → 启动模拟器",
+    });
+    setStatus("写入缓存");
+    return;
+  }
+  if (message.phase === "done") {
+    loading.hidden = false;
+    loadingKicker.textContent = "下载完成";
+    loadingTitle.textContent = "准备启动模拟器…";
+    loadingDetail.textContent = message.fromCache ? "缓存就绪，马上开玩" : "校验通过，马上开玩";
+    setLoadingProgress({
+      mode: "determinate",
+      percent: "100%",
+      stage: "准备启动模拟器",
+      steps: "下载 → 校验 → 启动模拟器",
+    });
+    setStatus("准备启动");
+    return;
+  }
+  // phase === "emulator"
+  loading.hidden = false;
+  loadingKicker.textContent = "启动模拟器";
+  loadingTitle.textContent = "正在启动模拟器…";
+  loadingDetail.textContent = "首次运行需要联网加载核心，之后可离线使用";
+  setLoadingProgress({
+    mode: "indeterminate",
+    stage: "启动模拟器",
+    steps: "下载 → 校验 → 启动模拟器",
+  });
+  setStatus("启动模拟器");
 }
 
 function updatePauseUi(): void {
@@ -411,10 +577,36 @@ function handleKeydown(event: KeyboardEvent): void {
     setVolume(volume + delta);
     return;
   }
+  if (event.key === "Escape" && virtualPad?.closeSettings()) {
+    event.preventDefault();
+    return;
+  }
   if (event.key === "Escape" && !document.fullscreenElement) {
     event.preventDefault();
     void closePlayer();
   }
+}
+
+function sendPadInput(control: PadControl, pressed: boolean): void {
+  if (!active) return;
+  send("input", { control, pressed });
+}
+
+function ensureVirtualPad(): VirtualGamepadController {
+  if (virtualPad) return virtualPad;
+  const elements = playerElements();
+  virtualPad = createVirtualGamepad({
+    pad: elements.playerPad,
+    stick: elements.padStick,
+    knob: elements.padKnob,
+    actions: elements.padActions,
+    settingsPanel: elements.padSettings,
+    settingsButton: elements.touchSettings,
+    settingsClose: elements.padSettingsClose,
+    vibrateHint: elements.padVibrateHint,
+    onInput: sendPadInput,
+  });
+  return virtualPad;
 }
 
 function onWindowMessage(event: MessageEvent): void {
@@ -432,6 +624,10 @@ function onWindowMessage(event: MessageEvent): void {
   }
   if (message.type === "hotkey") {
     handleHotkey(message.action);
+    return;
+  }
+  if (message.type === "progress") {
+    handleProgress(message);
     return;
   }
   if (message.type === "status") {
@@ -455,7 +651,9 @@ function handleStatus(status: PlayerStatus, message?: string): void {
   }
   if (status === "error") {
     childReady = false;
-    showError(message || "EmulatorJS 未能启动。检查网络 / CDN / 核心文件。");
+    const detail = message || "EmulatorJS 未能启动。检查网络 / CDN / 核心文件。";
+    const downloadFailure = /下载失败|离线|SHA-256|内置 ROM/.test(detail);
+    showError(detail, downloadFailure ? "下载失败" : "核心启动失败");
     return;
   }
   if (status === "exited") {
@@ -522,7 +720,8 @@ function bindButtons(): void {
     const session = active;
     if (!session) return;
     childReady = false;
-    showLoading("正在重试…", "重新加载模拟器");
+    ensureVirtualPad().onPlayerOpen();
+    showLoading("正在重试…", "重新下载 / 加载模拟器");
     elements.frame.src = playerFrameUrl(session.meta, true);
     armBootTimer();
   });
@@ -574,6 +773,9 @@ export function openPlayer(rom: RomMeta | BuiltinRom, callbacks: SessionCallback
   closing = false;
   childReady = false;
   pending.clear();
+  const pad = ensureVirtualPad();
+  pad.setPlatform(meta.platform);
+  pad.onPlayerOpen();
 
   const platform = getPlatform(meta.platform);
   const elements = playerElements();
@@ -637,6 +839,7 @@ export async function closePlayer(): Promise<void> {
   if (bootTimer) window.clearTimeout(bootTimer);
   bootTimer = null;
   stopGamepadWatch();
+  virtualPad?.onPlayerClose();
   void unlockOrientation();
 
   const elements = playerElements();

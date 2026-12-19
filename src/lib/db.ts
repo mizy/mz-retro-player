@@ -16,6 +16,11 @@ export interface RomMeta {
   builtinId?: string;
   /** 内置 ROM 的 SHA256，用于跨入口的内容级去重。 */
   builtinSha256?: string;
+  /**
+   * 销量经典目录条目 id：用户为该商业条目导入了自己的合法 ROM 后，
+   * 用这个键记住「条目 ↔ 本地 ROM」的映射，之后点条目可直接开玩。
+   */
+  classicId?: string;
 }
 
 interface RomBlobRecord {
@@ -116,6 +121,25 @@ export async function clearRomLibrary(): Promise<void> {
   transaction.objectStore(META_STORE).clear();
   transaction.objectStore(BLOB_STORE).clear();
   await transactionDone(transaction);
+}
+
+export async function updateRomMeta(meta: RomMeta): Promise<void> {
+  const db = await openLibraryDb();
+  const transaction = db.transaction(META_STORE, "readwrite");
+  transaction.objectStore(META_STORE).put(meta);
+  await transactionDone(transaction);
+}
+
+/** 把已有卡带绑定到销量经典条目（不复制 ROM 字节）。 */
+export async function bindClassicRom(
+  id: string,
+  classicId: string,
+): Promise<RomMeta | undefined> {
+  const meta = await getRomMeta(id);
+  if (!meta) return undefined;
+  const updated: RomMeta = { ...meta, classicId };
+  await updateRomMeta(updated);
+  return updated;
 }
 
 export async function markPlayed(id: string, timestamp = Date.now()): Promise<RomMeta | undefined> {

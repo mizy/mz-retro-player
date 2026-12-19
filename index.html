@@ -51,11 +51,18 @@
       <main class="site-main">
         <section class="home-hero" aria-labelledby="home-title">
           <div class="home-hero__copy">
+            <p class="home-hero__kicker">LOCAL RETRO ARCADE</p>
             <h1 id="home-title">今天玩点什么？</h1>
-            <p>免费游戏点开即玩，也可以导入自己的 ROM。</p>
+            <p>
+              <strong>免费精选</strong>点「开始玩」即按需下载，不用导入；<strong>销量经典</strong>用你自己的合法
+              ROM，选一次就记住。
+            </p>
           </div>
           <div class="home-hero__actions">
-            <button class="btn btn--primary" id="empty-import-btn" type="button">
+            <button class="btn btn--primary" id="hero-free-btn" type="button">
+              <span aria-hidden="true">▶</span> 免费精选
+            </button>
+            <button class="btn btn--ghost" id="empty-import-btn" type="button">
               <span aria-hidden="true">＋</span> 导入 ROM
             </button>
             <button class="btn btn--ghost" id="empty-help-btn" type="button">按键说明</button>
@@ -65,15 +72,47 @@
         <section class="featured-view" id="featured-view" aria-labelledby="featured-title">
           <div class="featured-heading">
             <div class="featured-heading__copy">
-              <h2 id="featured-title">内置游戏 <span class="count-pill" id="builtin-count">0</span></h2>
-              <p class="featured-sub">点开就玩，不用导入。</p>
+              <p class="featured-kicker">CURATED CARTRIDGES</p>
+              <h2 id="featured-title">选一盘开玩</h2>
+              <p class="featured-sub">
+                免费精选点开即下载开玩；销量经典只提供目录，需要你自备合法 ROM。
+              </p>
             </div>
             <label class="search-box">
-              <span class="visually-hidden">搜索内置游戏</span>
+              <span class="visually-hidden">搜索精选游戏</span>
               <input id="builtin-search" type="search" placeholder="搜索游戏…" autocomplete="off" />
             </label>
           </div>
+          <div class="featured-tabs" id="featured-tabs" role="tablist" aria-label="精选类型">
+            <button
+              class="featured-tab is-active"
+              id="tab-free"
+              type="button"
+              role="tab"
+              aria-selected="true"
+              aria-controls="featured-sections"
+              data-tab="free"
+            >
+              <span class="featured-tab__label">免费精选</span>
+              <span class="count-pill" id="builtin-count">0</span>
+              <small>点开就玩</small>
+            </button>
+            <button
+              class="featured-tab"
+              id="tab-classics"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              aria-controls="featured-sections"
+              data-tab="classics"
+            >
+              <span class="featured-tab__label">销量经典</span>
+              <span class="count-pill" id="classics-count">0</span>
+              <small>自备合法 ROM</small>
+            </button>
+          </div>
           <div class="platform-filters" id="platform-filters" role="group" aria-label="按平台筛选"></div>
+          <p class="classics-notice" id="classics-notice" hidden></p>
           <p class="builtin-empty" id="builtin-empty" hidden>没有找到符合条件的游戏。</p>
           <div class="builtin-sections" id="featured-sections"></div>
         </section>
@@ -187,6 +226,17 @@
         </span>
 
         <div class="player-actions">
+          <button
+            class="icon-btn"
+            id="player-touch-settings"
+            type="button"
+            title="触屏手柄与触感设置"
+            aria-expanded="false"
+            aria-controls="pad-settings"
+          >
+            <span class="icon-btn__glyph" aria-hidden="true">🎮</span>
+            <span class="icon-btn__label">触屏</span>
+          </button>
           <button class="icon-btn" id="player-pause" type="button" title="暂停 / 继续 (Ctrl+P)">
             <span class="icon-btn__glyph" id="pause-glyph">⏸</span>
             <span class="icon-btn__label" id="pause-label">暂停</span>
@@ -232,6 +282,54 @@
         </div>
       </header>
 
+      <div class="pad-settings" id="pad-settings" hidden role="dialog" aria-label="触屏与触感设置">
+        <div class="pad-settings__head">
+          <strong>触屏与触感</strong>
+          <button class="pad-settings__close" id="pad-settings-close" type="button" aria-label="关闭设置">
+            ×
+          </button>
+        </div>
+        <button
+          class="pad-setting"
+          type="button"
+          role="switch"
+          aria-checked="true"
+          data-pad-setting="controls"
+        >
+          <span class="pad-setting__copy">
+            <strong>屏幕手柄</strong>
+            <small>触屏 / 窄屏默认显示</small>
+          </span>
+          <span class="pad-setting__state" data-state>开</span>
+        </button>
+        <button
+          class="pad-setting"
+          type="button"
+          role="switch"
+          aria-checked="true"
+          data-pad-setting="feedback"
+        >
+          <span class="pad-setting__copy">
+            <strong>按压反馈</strong>
+            <small>按键下沉、高亮与摇杆光晕</small>
+          </span>
+          <span class="pad-setting__state" data-state>开</span>
+        </button>
+        <button
+          class="pad-setting"
+          type="button"
+          role="switch"
+          aria-checked="true"
+          data-pad-setting="vibrate"
+        >
+          <span class="pad-setting__copy">
+            <strong>震动</strong>
+            <small id="pad-vibrate-hint">按下时短震动</small>
+          </span>
+          <span class="pad-setting__state" data-state>开</span>
+        </button>
+      </div>
+
       <div class="player-stage">
         <iframe
           id="player-frame"
@@ -240,18 +338,40 @@
           allow="gamepad; fullscreen; autoplay; clipboard-read; clipboard-write"
         ></iframe>
 
-        <div class="rotate-hint" aria-hidden="true">
-          <div class="rotate-hint__phone"></div>
-          <strong>把设备横过来</strong>
-          <span>横屏体验更好</span>
+        <div class="player-pad" id="player-pad" hidden aria-label="触屏虚拟手柄">
+          <div class="player-pad__stick" id="pad-stick" role="application" aria-label="虚拟摇杆">
+            <span class="player-pad__ring" aria-hidden="true"></span>
+            <span class="player-pad__knob" id="pad-knob" aria-hidden="true"></span>
+          </div>
+          <div class="player-pad__actions" id="pad-actions"></div>
         </div>
 
         <div class="player-loading" id="player-loading">
           <div class="loading-card">
             <div class="loading-spinner" aria-hidden="true"></div>
-            <p class="loading-kicker">加载中</p>
+            <p class="loading-kicker" id="loading-kicker">加载中</p>
             <strong id="loading-title">正在加载游戏…</strong>
             <span id="loading-detail">首次运行需要联网加载模拟器</span>
+            <div class="loading-progress" id="loading-progress" hidden>
+              <div
+                class="loading-progress__bar is-indeterminate"
+                id="loading-progress-bar"
+                role="progressbar"
+                aria-label="游戏下载与启动进度"
+                aria-valuemin="0"
+                aria-valuemax="100"
+              >
+                <span id="loading-progress-fill"></span>
+              </div>
+              <div class="loading-progress__meta">
+                <span id="loading-progress-stage">下载 ROM</span>
+                <strong id="loading-progress-percent"></strong>
+                <span id="loading-progress-bytes"></span>
+              </div>
+              <p class="loading-progress__steps" id="loading-progress-steps">
+                下载 → 校验 → 启动模拟器
+              </p>
+            </div>
             <div class="loading-error-actions" id="loading-error-actions" hidden>
               <button class="btn btn--primary btn--sm" id="player-retry" type="button">重试</button>
               <button class="btn btn--ghost btn--sm" id="player-error-back" type="button">返回</button>
@@ -281,6 +401,31 @@
           <button class="btn btn--danger" id="confirm-ok" value="confirm" type="submit">确认</button>
         </div>
       </form>
+    </dialog>
+
+    <dialog class="modal modal--import" id="classic-import-dialog">
+      <div class="modal__card classic-import">
+        <div class="modal__head">
+          <div>
+            <p class="modal__kicker" id="classic-import-kicker">销量经典 · 需要你自己的合法 ROM</p>
+            <h2 id="classic-import-title">导入 ROM</h2>
+          </div>
+          <button class="modal__close" id="classic-import-close" type="button" aria-label="关闭">×</button>
+        </div>
+        <p class="modal__body" id="classic-import-body"></p>
+        <label class="import-drop" id="classic-import-drop" for="classic-import-input">
+          <span class="import-drop__icon" aria-hidden="true">＋</span>
+          <span class="import-drop__copy">
+            <strong id="classic-import-drop-title">选择或拖入 ROM 文件</strong>
+            <small id="classic-import-accept">支持 .nes 文件</small>
+          </span>
+        </label>
+        <input class="visually-hidden" id="classic-import-input" type="file" />
+        <p class="import-error" id="classic-import-error" role="alert" hidden></p>
+        <div class="modal__actions">
+          <button class="btn btn--ghost" id="classic-import-cancel" type="button">取消</button>
+        </div>
+      </div>
     </dialog>
 
     <dialog class="modal modal--wide" id="help-dialog">

@@ -69,8 +69,8 @@
         white-space: pre-wrap;
       }
       .player-boot__bar {
-        width: min(320px, 70vw);
-        height: 4px;
+        width: min(340px, 72vw);
+        height: 6px;
         margin: 26px auto 0;
         overflow: hidden;
         border-radius: 99px;
@@ -78,11 +78,41 @@
       }
       .player-boot__bar span {
         display: block;
-        width: 42%;
         height: 100%;
+        border-radius: inherit;
         background: var(--fg);
         box-shadow: 0 0 16px rgba(215, 242, 92, 0.7);
+      }
+      .player-boot__bar.is-indeterminate span {
+        width: 42%;
         animation: boot-slide 1.2s ease-in-out infinite;
+      }
+      .player-boot__bar.is-determinate span {
+        width: 0%;
+        animation: none;
+        transition: width 100ms linear;
+      }
+      .player-boot__meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: center;
+        gap: 8px 14px;
+        margin-top: 12px;
+        color: #b9c4cf;
+        font-size: 12px;
+      }
+      .player-boot__meta[hidden] {
+        display: none;
+      }
+      #boot-percent {
+        color: var(--fg);
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+      #boot-bytes {
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
       }
       @keyframes boot-slide {
         0% {
@@ -96,6 +126,15 @@
         width: 100%;
         height: 100%;
       }
+      /* 触屏输入统一交给父页面自绘虚拟摇杆/按键，彻底隐藏 EmulatorJS 自带触屏面板（含十字键）。 */
+      .ejs_virtualGamepad_parent {
+        display: none !important;
+        pointer-events: none !important;
+      }
+      #game,
+      #game canvas {
+        touch-action: none;
+      }
     </style>
   </head>
   <body>
@@ -105,7 +144,14 @@
         <p class="player-boot__kicker">加载中</p>
         <h1 class="player-boot__title" id="boot-title">正在加载游戏</h1>
         <p class="player-boot__detail" id="boot-detail">正在读取 ROM…</p>
-        <div class="player-boot__bar" aria-hidden="true"><span></span></div>
+        <div class="player-boot__bar is-indeterminate" id="boot-bar" role="progressbar" aria-label="下载 / 启动进度">
+          <span id="boot-bar-fill"></span>
+        </div>
+        <div class="player-boot__meta" id="boot-meta" hidden>
+          <span id="boot-progress-label"></span>
+          <strong id="boot-percent"></strong>
+          <span id="boot-bytes"></span>
+        </div>
       </div>
     </div>
     <script type="module" src="/src/player/player.ts"></script>

@@ -55,6 +55,7 @@ function serviceWorkerPlugin(): Plugin {
         "icons/icon-maskable-512.png",
         // 元数据与许可证文本很小，预缓存后首次访问即可离线看到精选区与许可说明。
         "roms/manifest.json",
+        "roms/classics.json",
         "roms/CREDITS.md",
         "roms/licenses/anguna.txt",
       ];
