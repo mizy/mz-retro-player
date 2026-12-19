@@ -19,11 +19,9 @@ import type {
 
 const CDN_DATA_PATH = "https://cdn.emulatorjs.org/stable/data/";
 const BOOT_TIMEOUT_MS = 90_000;
-const AUTOSAVE_INTERVAL_MS = 15_000;
 
 let emulator: EjsEmulator | undefined;
 let started = false;
-let autosaveTimer: number | null = null;
 let bootTimer: number | null = null;
 let failedReported = false;
 let fallbackNotified = false;
@@ -106,18 +104,6 @@ function hideBoot(): void {
   byId("boot").hidden = true;
 }
 
-function startAutosave(): void {
-  if (autosaveTimer) window.clearInterval(autosaveTimer);
-  autosaveTimer = window.setInterval(() => {
-    void flushSram();
-  }, AUTOSAVE_INTERVAL_MS);
-}
-
-function stopAutosave(): void {
-  if (autosaveTimer) window.clearInterval(autosaveTimer);
-  autosaveTimer = null;
-}
-
 function currentEmulator(): EjsEmulator | undefined {
   return emulator ?? window.EJS_emulator;
 }
@@ -152,7 +138,6 @@ function reportFatal(message: string): void {
   failedReported = true;
   setBoot("核心启动失败", message);
   postStatus("error", message);
-  stopAutosave();
   if (bootTimer) window.clearTimeout(bootTimer);
 }
 
@@ -332,8 +317,7 @@ async function handleCommand(message: PlayerCommand): Promise<void> {
       await flushSram();
       postResponse(id, true);
       postStatus("exited");
-      stopAutosave();
-      window.setTimeout(() => {
+          window.setTimeout(() => {
         try {
           emulator?.callEvent("exit");
         } catch {
@@ -595,7 +579,6 @@ async function boot(): Promise<void> {
     bootTimer = null;
     hideBoot();
     postStatus("started");
-    startAutosave();
   };
 
   const script = document.createElement("script");
@@ -605,8 +588,7 @@ async function boot(): Promise<void> {
     emulator = window.EJS_emulator;
     if (emulator) {
       emulator.on("exit", () => {
-        stopAutosave();
-        postStatus("exited");
+              postStatus("exited");
       });
     }
   };

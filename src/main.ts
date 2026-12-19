@@ -675,7 +675,7 @@ function buildHelpContent(focusPlatform?: PlatformId): void {
     make(
       "p",
       "help-copy",
-      "存档自动保存在本机；工具栏可以导出或导入 .state，没有云同步。",
+      "不再定时自动存档；退出游戏或切到后台时会保存一次 SRAM 到本机。工具栏可以导出或导入 .state，没有云同步。",
     ),
   );
 

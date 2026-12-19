@@ -221,7 +221,7 @@ pnpm verify          # check:builtin + tsc --noEmit
 | 触屏与触感设置 | 当前 origin 的 `localStorage`：`mz-retro-touch-controls` / `mz-retro-touch-feedback` / `mz-retro-touch-vibrate` |
 | 手动存档 | 下载到你选择的本地路径，`.state` 文件 |
 
-- SRAM 在游戏运行期间**每 15 秒**写一次，暂停 / 退出 / 页面隐藏时也会触发保存。
+- SRAM 不做定时自动保存（避免周期卡顿）；退出游戏或页面隐藏 / 切到后台时会写一次 SRAM。需要中途留档可用工具栏「存档」导出 `.state`。
 - 「存档」导出的是即时状态（`.state`），不是 SRAM；读档需要与当前 ROM / 核心匹配。
 - 删除单个卡带会尽量删除对应 SRAM（按 ROM id / 存档令牌匹配）；内置精选副本使用共享令牌，删除时会一并清理与精选入口共用的 SRAM。
 - 同名同大小的文件会被视为重复并跳过；如果先删除再重新导入同一文件，会生成新的 ROM id，旧 SRAM 不会自动迁移。手工导入与内置 ROM 同名同大小的文件会认领 `builtin-<manifest id>` 令牌，从而复用内置存档。

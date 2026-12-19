@@ -176,3 +176,8 @@
 - `main.ts`：文件选择与拖拽统一走 `importFilesWithZips()`；ZIP 内找到 ROM 就批量导入并提示数量，找不到（或无效）则回落为普通 `.zip`（街机 ROM set）导入。帮助弹窗补充说明。
 - 验证：Node 生成含 `NES/nestest.nes`、`GB/dmg-acid2.gb`、`readme.txt` 的 `bundle.zip`，浏览器导入后卡带架出现 2 条（nestest / NES、dmg-acid2 / GB），无 console error；仅含 `sf2.23` 的 `arcade.zip` 回落导入为 1 条 ARC 卡带。`pnpm verify`、`pnpm build`、`pnpm smoke` 通过。
 - 说明：不给任何盗版 ROM 站点或合集提供下载/抓取；ZIP 导入只处理用户自己已有且有权使用的文件。
+
+### 2026-12-19 · 第 9 块：去掉定时自动存档
+
+- 按主人要求移除播放器内每 15 秒一次的 SRAM 自动保存（`startAutosave` / `autosaveTimer`），避免周期卡顿；保留退出游戏、暂停菜单与页面切到后台 / pagehide 时的保存。工具栏「存档」仍可随时导出 `.state`。
+- 底部状态栏文案改为「退出 / 切后台时保存存档」，帮助弹窗与 README 同步。`pnpm verify`、`pnpm build`、`pnpm smoke` 通过。
