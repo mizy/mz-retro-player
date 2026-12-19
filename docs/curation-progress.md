@@ -142,3 +142,11 @@
   - `src/ui/classicCover.ts` 新增 `buildScene()`：按标题关键词生成太空/赛道/格斗/解谜/篮球/冒险/平台/吃豆/青蛙/打鸭/木桶等像素场景，叠在原有平台纹样与文字之上；移动端经典卡封面只保留场景、平台与 No. 角标。
   - 验证：390/360/1280 下 `classic-cover__scene` 60/60 渲染；21 张免费封面懒加载滚动后全部 `complete && naturalWidth > 0`，无 console error。
 - **回归**：`pnpm verify`、`pnpm build`、`BASE_URL=http://127.0.0.1:4321/ SCREENSHOT_DIR=tmp/final-smoke2 pnpm smoke` 均退出码 0；`consoleErrors: []`。
+
+
+### 2026-12-19 · 第 7 块：播放器横屏悬浮导航栏 / 按键重排 / 移除销量经典
+
+- **按键布局**：`virtualGamepad.ts` 把 L/R 拆成两个独立 wrapper，定位到左上/右上角；Start/Select 移到屏幕底部正中；摇杆仍在左下、动作键仍在右下。竖屏 390/360 与横屏 844 实测无重叠（`overlaps` 全 false），无横向溢出。
+- **横屏顶部导航栏**：`(orientation: landscape) and (max-height: 560px)` 下 `.player-bar` 改成绝对定位并默认 `translateY(-112%)` 收起；顶部正中悬浮「☰ 菜单」按钮（`#player-bar-toggle`）可唤起，栏内新增「▴」收起按钮（`#player-bar-hide`）；打开游戏时重置为收起并继续调用 `requestFullscreen()`。
+- **移除销量经典**：按主人要求删除「销量经典」入口：移除 `public/roms/classics.json`、`src/lib/classics.ts`、`src/ui/classicCover.ts`、`RomMeta.classicId` / `bindClassicRom`、经典卡片与商业 ROM 导入弹窗、tab/notice、SW 预缓存条目与相关 CSS；首页只保留「免费精选」。`vite.config.ts`、`README.md` 与帮助文案同步更新。
+- **验证**：`pnpm verify`、`pnpm build` 退出码 0；`pnpm smoke`（`BASE_URL=http://127.0.0.1:4321/`）通过、`consoleErrors: []`；首页 390/360/1280 无溢出、`.featured-card` 21 张、`.classic-card` 0 张；播放器布局脚本 `tmp/pad-layout-check2.mjs` 通过：横屏 L/R 在左上/右上、Start/Select 居中、导航栏 y=-57 → 点击菜单 y=0 → 收起 y=-57。

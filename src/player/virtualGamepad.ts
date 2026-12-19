@@ -445,14 +445,15 @@ export function createVirtualGamepad(
     const face = defs.filter((def) => def.kind === "face");
     const meta = defs.filter((def) => def.kind === "meta");
 
-    const shouldersWrap = document.createElement("div");
-    shouldersWrap.className = "pad-actions__shoulders";
     for (const def of shoulders) {
+      const wrap = document.createElement("div");
+      const side = def.control === "r" || def.id === "r" ? "right" : "left";
+      wrap.className = `pad-actions__shoulder pad-actions__shoulder--${side}`;
       const button = makeButton(def);
       buttonEls.set(def.control, button);
-      shouldersWrap.appendChild(button);
+      wrap.appendChild(button);
+      actions.appendChild(wrap);
     }
-    if (shoulders.length > 0) actions.appendChild(shouldersWrap);
 
     const faceWrap = document.createElement("div");
     faceWrap.className = `pad-actions__face pad-actions__face--${face.length}`;

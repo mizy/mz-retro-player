@@ -4,9 +4,9 @@
 
 - **纯前端**：Vite + TypeScript，无后端、无账号、无上传。
 - **ROM 留在本机**：卡带文件存在 IndexedDB，模拟器核心从 EmulatorJS CDN 加载。
-- **精选卡带目录**：首页分为「免费精选」（21 款可再分发 homebrew）与「销量经典」（6 个平台各 10 款历史销量/营收代表作品）。销量经典只收录公开目录信息 + 程序化封面卡，不包含商业 ROM 或下载链接。
+- **精选卡带目录**：首页「免费精选」内置 21 款可再分发的 homebrew（全部有封面、可搜索、按平台筛选），也可自行导入 ROM 到卡带架。
 - **按需流式下载**：免费内置 ROM 在点击「开始玩」时才从同源 `roms/` 流式下载，启动面板显示百分比与已下载/总大小；完成后 SHA-256 校验并写入本机缓存，二次进入秒开。
-- **触屏虚拟手柄**：左摇杆（15% 死区、8 向映射、松手回中）+ 右侧按平台动作键；直接调用 EmulatorJS `simulateInput`，键盘与实体手柄不受影响。按压反馈与震动可独立开关。
+- **触屏虚拟手柄**：左下摇杆 + 右下按平台动作键，L / R 在左上 / 右上角，Start / Select 在底部正中；直接调用 EmulatorJS `simulateInput`，键盘与实体手柄不受影响。按压反馈与震动可独立开关。横屏时顶部导航栏默认收起为悬浮「菜单」按钮。
 - **PWA**：可安装；首次联网加载后，Service Worker 会缓存应用外壳、EmulatorJS 核心和玩过的内置 ROM，断网也能继续玩已缓存的平台。
 - **存档**：SRAM 自动写入 IndexedDB；工具栏可导出 / 导入 `.state` 手动存档。
 
@@ -38,29 +38,6 @@ pnpm preview
 pnpm check:builtin   # 文件存在、大小、SHA256、许可证字段、封面、总大小
 pnpm verify          # check:builtin + tsc --noEmit
 ```
-
----
-
-## 精选卡带目录（销量经典 · 每平台 10 款）
-
-首页「选一盘开玩」提供两个 tab：**免费精选（21）** 与 **销量经典（60）**，共用平台筛选与搜索。销量经典数据位于 [`public/roms/classics.json`](./public/roms/classics.json)，每个平台 10 条，卡片展示：
-
-- 程序化封面卡（平台配色 + 按标题关键词生成的像素小场景 + SVG 几何纹样 + 标题 / 发行年 / 排名 / 销量或营收估算，按条目 id 稳定生成，每款都有辨识度）；
-- 标题、平台标签、`No.1…No.10`、年份与公开销量/营收估算。
-
-### 口径说明
-
-- **NES / SNES / GB·GBC / GBA / MD·Genesis**：该平台全球历史销量前 10 的公开估算（含同捆版；发行年取最初发行年份；不同公开来源对同捆与合并版本（如 Pokémon 红/蓝/绿、Ruby/Sapphire、FireRed/LeafGreen、Sonic 系列）的统计口径略有差异，本目录取综合公开资料的常见数值，仅用于策展排序）。
-- **Arcade（FBNeo）**：按「街机历史最高营收 / 最具代表性作品」的编辑口径，综合黄金时代投币营收的公开粗略估算与文化影响力排序；营收数字为粗略估算，不等同于审计数据。
-- 每个平台的具体 `methodology` 与 `metricLabel` 也写入了 `classics.json`，展示在对应分区标题下方。
-
-### 版权红线与「一键开玩」
-
-- 销量榜里的商业游戏**只收目录信息**（标题 / 年份 / 公开销量或营收估算 / 平台 / 排名）+ 本仓库前端程序化生成的封面卡；**不内置、不托管、不自动下载、不写死任何商业游戏 ROM 或 BIOS，也不链接盗版站，不使用官方版权封面图**。
-- 首次点击商业条目的「一键开玩」会弹出轻量导入面板，说明「需要你自己的合法 ROM 文件」，支持选择或拖入；不要求填写额外表单。
-- 导入时校验扩展名与平台（如 NES 条目只接受 `.nes`），失败会给出可读原因（文件类型不支持 / 平台不匹配 / 空文件或超过 512 MB）。
-- 校验通过后立即把文件写入本机 IndexedDB（`RomMeta.classicId` 记住「条目 ↔ ROM」映射）并启动；之后该条目按钮显示「已就绪 · 开玩」，再点直接启动，零额外点击。
-- 映射只存在于当前浏览器的 IndexedDB；从卡带架删除对应卡带后映射同步失效，条目回到「一键开玩」。
 
 ---
 
@@ -105,7 +82,7 @@ pnpm verify          # check:builtin + tsc --noEmit
 
 逐款作者、官方发布链接、许可证说明与 SHA256 见 [`public/roms/CREDITS.md`](./public/roms/CREDITS.md)；机器可读清单位于 [`public/roms/manifest.json`](./public/roms/manifest.json)。
 
-免费精选的每款内置 ROM 在 manifest 中都有 `cover` 字段，指向 `public/roms/covers/<id>.webp`。这些封面由本地 preview + EmulatorJS 实际运行对应 ROM 后捕获标题页或游戏画面（GB/GBA/MD 等手持平台按下 Start 后截取游戏画面），统一组合为 640×400 WebP；图片加载失败时，精选卡片和卡带架会回退到原来的程序化平台图。销量经典的封面不使用任何图片文件，全部由 `src/ui/classicCover.ts` 前端程序化生成（含按标题关键词生成的像素场景）。
+每款内置 ROM 在 manifest 中都有 `cover` 字段，指向 `public/roms/covers/<id>.webp`。这些封面由本地 preview + EmulatorJS 实际运行对应 ROM 后捕获标题页或游戏画面（GB/GBA/MD 等手持平台按下 Start 后截取游戏画面），统一组合为 640×400 WebP；图片加载失败时，精选卡片和卡带架会回退到原来的程序化平台图。
 
 ### 授权说明
 
@@ -116,7 +93,7 @@ pnpm verify          # check:builtin + tsc --noEmit
 
 ### 离线策略
 
-1. 首次在线打开页面时，Service Worker 缓存应用外壳（含 `roms/manifest.json`、`roms/classics.json` 与 `roms/CREDITS.md`，但**不包含 ROM 二进制**）；首次启动核心时缓存对应平台的 EmulatorJS 文件。打开首页不会请求任何 ROM 字节。
+1. 首次在线打开页面时，Service Worker 缓存应用外壳（含 `roms/manifest.json` 与 `roms/CREDITS.md`，但**不包含 ROM 二进制**）；首次启动核心时缓存对应平台的 EmulatorJS 文件。打开首页不会请求任何 ROM 字节。
 2. 内置 ROM 不预装进安装包，而是在第一次「开始玩」时按需流式下载、SHA-256 校验后写入 CacheStorage（命名空间 `mz-retro-roms-*`）；「加入卡带架」也复用同一套下载与校验。玩过一次后，断网仍可重玩。
 3. 已缓存条目会显示「已缓存」角标；再次点击时直接读取本地缓存并校验 SHA-256，不发 ROM 网络请求。缓存损坏（哈希不一致）会自动清除并报错，重试时重新下载。
 4. 从未在线加载过的内置 ROM / 核心在断网时会显示明确错误和「重试」按钮，联网后重试即可。
@@ -225,9 +202,9 @@ pnpm verify          # check:builtin + tsc --noEmit
 
 | 数据 | 位置 |
 | --- | --- |
-| ROM 文件 + 卡带元数据 | IndexedDB → `mz-retro-player`（`roms` / `rom-blobs`）；销量经典映射保存在 `RomMeta.classicId` |
+| ROM 文件 + 卡带元数据 | IndexedDB → `mz-retro-player`（`roms` / `rom-blobs`） |
 | SRAM 自动存档 | EmulatorJS / Emscripten IDBFS → IndexedDB → `/data/saves` |
-| 核心 / 运行缓存 | IndexedDB → `EmulatorJS-core` 等；Service Worker Cache → `mz-retro-core-*`（CDN） / `mz-retro-roms-*`（校验后的内置 ROM 与 manifest/classics 元数据） |
+| 核心 / 运行缓存 | IndexedDB → `EmulatorJS-core` 等；Service Worker Cache → `mz-retro-core-*`（CDN） / `mz-retro-roms-*`（校验后的内置 ROM 与 manifest 元数据） |
 | 触屏与触感设置 | 当前 origin 的 `localStorage`：`mz-retro-touch-controls` / `mz-retro-touch-feedback` / `mz-retro-touch-vibrate` |
 | 手动存档 | 下载到你选择的本地路径，`.state` 文件 |
 
@@ -258,7 +235,7 @@ pnpm build
 
    `manifest.webmanifest` 的 `scope` / `start_url` 使用相对路径，`player.html` 和 `sw.js` 也会跟随 `BASE_PATH`。
 3. **Service Worker 缓存**：
-   - 构建时注入真实产物清单，`sw.js` 缓存 `index.html`、`player.html`、JS/CSS、图标，以及 `roms/manifest.json` / `roms/classics.json` / `roms/CREDITS.md`；ROM 二进制被构建脚本明确排除。
+   - 构建时注入真实产物清单，`sw.js` 缓存 `index.html`、`player.html`、JS/CSS、图标，以及 `roms/manifest.json` / `roms/CREDITS.md`；ROM 二进制被构建脚本明确排除。
    - 三套命名空间：`mz-retro-shell-<build>`（应用外壳，按构建版本轮换）、`mz-retro-core-v3`（EmulatorJS CDN，手工 `CACHE_VERSION`）、`mz-retro-roms-<内容哈希>`（内置 ROM 与元数据）。
    - EmulatorJS CDN 与内置 ROM 请求走 `cache-first`；应用更新不会误删核心缓存，ROM 更新会自动换 `roms` 命名空间。
    - 激活时清理所有不属于当前三套命名空间的 `mz-retro-*` 缓存（含旧版 `mz-retro-runtime-*`）。
@@ -288,9 +265,8 @@ mz-retro-player/
 │   ├── manifest.webmanifest   # PWA manifest
 │   ├── favicon.svg
 │   ├── icons/                 # 192 / 512 / maskable PNG
-│   └── roms/                  # 内置精选与销量经典目录（不含商业 ROM）
+│   └── roms/                  # 内置免费精选（不含商业 ROM）
 │       ├── manifest.json      # 21 款免费 homebrew ROM 元数据
-│       ├── classics.json      # 6 平台 × 10 款销量/营收经典目录（仅元数据）
 │       ├── CREDITS.md
 │       ├── covers/            # 免费精选：实际模拟器画面捕获的 640×400 WebP 封面
 │       └── licenses/
@@ -299,9 +275,8 @@ mz-retro-player/
 │   ├── styles.css             # 复古 CRT 风格 UI + 虚拟手柄 / 进度 / 程序化封面
 │   ├── sw.js                  # 手写 Service Worker 模板（构建时注入清单）
 │   ├── lib/
-│   │   ├── db.ts              # IndexedDB 卡带库 + classicId 映射
+│   │   ├── db.ts              # IndexedDB 卡带库
 │   │   ├── builtinRoms.ts     # 内置 manifest、流式下载 / SHA-256 校验 / 缓存
-│   │   ├── classics.ts        # 销量经典目录懒加载与校验
 │   │   ├── saveIdentity.ts    # 内置/普通卡带的存档令牌
 │   │   ├── platforms.ts       # 扩展名 → 平台 / 核心映射、标题清洗
 │   │   ├── format.ts          # 字节 / 时间格式化
@@ -316,7 +291,6 @@ mz-retro-player/
 │   │   ├── keymap.ts          # 默认键位说明
 │   │   └── emulatorjs.d.ts    # EmulatorJS 全局 API 类型
 │   └── ui/
-│       ├── classicCover.ts    # 销量经典程序化 SVG/CSS 封面卡
 │       └── feedback.ts        # toast / confirm
 ├── scripts/
 │   ├── check-builtin-roms.mjs # 内置 ROM 文件/大小/SHA256/许可证校验
@@ -424,25 +398,22 @@ BASE_URL=http://127.0.0.1:5173/ TEST_ROM=tmp/test-roms/nestest.nes \
 - 构建产物浏览器检查：15 张精选卡全部显示 640×400 真实封面，`has-cover` 生效且保留程序化 fallback DOM；加入卡带架后普通卡片同样显示封面；无 console error。封面截图位于 `tmp/accept/builtin-covers-home.png` 与 `tmp/accept/builtin-covers-player.png`（临时验收产物，未纳入版本库）。
 - 通过在构建产物点击「开始玩」启动新增的 openNES Snake，NES 核心正常启动，无 console error；6 款新增 ROM 也已在本地 EmulatorJS 核心中逐款完成首次启动与画面捕获。
 
-### 7. 精选目录 / 按需下载 / 触屏摇杆（2026-12-19）
+### 7. 免费精选 / 按需下载 / 触屏摇杆（2026-12-19）
 
 实现与逐项验收证据见 [`docs/curation-progress.md`](./docs/curation-progress.md)。要点：
 
-- **目录**：`public/roms/classics.json` 共 6 平台 × 10 款 = 60 条；Playwright 验证免费 tab 21 卡 + 6 筛选、销量经典 tab 60 卡 + 7 筛选、各平台 `No.1…No.10` 完整、60 张程序化封面（非零尺寸 + SVG 几何子元素）全部渲染；搜索与平台筛选正常。
-- **首屏网络**：首屏 28 个请求中 ROM 二进制请求 **0**；只请求 `roms/manifest.json`、`roms/classics.json` 与 21 张 `roms/covers/*.webp`。
-- **商业化一键开玩**：首次点击 → 说明「需要你自己的合法 ROM」的导入面板；错误平台（GB 文件）给出可读「平台不匹配」提示且不保存；选择 NES 文件后写入 `RomMeta.classicId` 并启动；卡片变为「已就绪 · 开玩」，再次点击不弹面板直接启动；删除卡带后映射失效并回到「一键开玩」。
-- **按需流式下载**：在可控分块静态服务器上验证 Solar Guard（4.1 MB）显示 66 个百分比节点（0%→100%）、`已下载 / 4.1 MB`、`校验 SHA-256`、`启动模拟器` 阶段；无 `Content-Length` 时显示「已下载 x KB」+ 不确定进度条；SHA-256 不一致与 HTTP 503 均显示「下载失败」+ 重试并可恢复；离线未缓存显示可读提示 + 重试（联网后启动成功）。
-- **缓存秒开**：首次下载后 CacheStorage 写入 `mz-retro-roms-*/roms/...`，卡片出现「已缓存」；二次进入 0 个 ROM 网络请求，观察到「已缓存 · 秒开」阶段。
-- **触屏虚拟手柄**（Playwright 移动模拟 + CDP 真实多指触摸事件）：EmulatorJS 自带触屏面板 `display: none`、无可见十字键；摇杆死区不触发输入、8 向（含「up right」「down left」）正确、松手回中并发送释放；按键进入 `is-pressed` 按压态并调用 `simulateInput`（与键盘映射同索引）；长按只震动一次；摇杆+按键多指同时操作正常；键盘 `Z` / 方向键映射未被破坏。
-- **触感设置**：按压反馈与震动可独立关闭；关闭按压反馈后视觉按压态消失但输入/震动仍在；关闭震动后 `navigator.vibrate` 不再被调用；刷新后设置保持（localStorage）；不支持 `navigator.vibrate` 时开关禁用并显示「不支持」；桌面端默认隐藏、可用「屏幕手柄」开关调试显示；「手柄未连接」状态保留。
-- **平台布局**：NES / GB / SNES / GBA / MD / Arcade 分别只渲染规定按键（GB/NES 4 键、SNES 8 键、GBA 6 键、MD 4 键、Arcade 6 键），无多余键。
-- **移动端布局**：390×844 竖屏与 844×390 横屏均无横向溢出；手柄位于底部/左右下角，画面中心未被遮挡；竖屏首页无溢出，精选卡与销量经典卡改为单列横向卡（封面左、信息右，标题统一 2 行高度，行内按钮不换行）。
-- **命令结果**：`pnpm verify`、`pnpm build`、`pnpm smoke`（`BASE_URL` 指向测试静态服务器，`SCREENSHOT_DIR=tmp/final-smoke` 避免覆盖旧截图）、`node scripts/feature-check.mjs` 全部退出码 0；`feature-check` 仅有已知无头浏览器 Wake Lock 权限拒绝日志。`check-builtin-roms.mjs` 21 款全部通过（14.19 MiB）。
-- **合规**：`public/roms/` 内 21 个 ROM 二进制均与 manifest 一一对应且为免费 homebrew；`classics.json` 仅含 `id/title/year/sales/rank`，无 URL、无 ROM 文件字段；`dist/sw.js` 预缓存 0 个 ROM 二进制；`manifest.json` / 既有 21 款 ROM / CREDITS / 封面未改动。
+- **目录**：首页只保留「免费精选」（21 款，搜索 + 平台筛选）；销量经典目录与商业 ROM 导入面板已按主人要求整块移除。
+- **首屏网络**：首屏不请求任何 ROM 二进制；只请求 `roms/manifest.json` 与 21 张 `roms/covers/*.webp`。
+- **按需流式下载**：点击「开始玩」后按 `Content-Length` 显示百分比与已下载/总大小，完成后 SHA-256 校验并写入 CacheStorage；二次进入 0 个 ROM 网络请求。无 `Content-Length`、哈希不一致、HTTP 503 与离线均有可读提示与重试。
+- **触屏虚拟手柄**：左摇杆（15% 死区、8 向、松手回中）、右下按平台动作键、L/R 位于左上/右上、Start/Select 位于底部正中；按压反馈与震动可独立开关并持久化；多指同时操作正常。
+- **横屏沉浸**：横屏（高度 ≤560px）顶部导航栏默认收起，顶部正中悬浮「菜单」按钮可唤起，栏内「▴」收起；打开游戏时仍默认请求全屏。
+- **移动端布局**：390 / 360 宽首页与播放器无横向溢出、按键不重叠；首页精选卡单列横向排布，标题统一 2 行高度。
+- **命令结果**：`pnpm verify`、`pnpm build`、`pnpm smoke` 全部退出码 0；`check-builtin-roms.mjs` 21 款全部通过（14.19 MiB）。
+- **合规**：`public/roms/` 内 21 个 ROM 二进制均与 manifest 一一对应且为免费 homebrew；无商业 ROM、无盗版链接；`dist/sw.js` 预缓存 0 个 ROM 二进制。
 
 ### 仍未验证 / 已知边界
 
-- **FBNeo 街机核心没有做端到端启动**：需要一个合法的公开 FBNeo zip；Neo Geo 还需要 BIOS。Arcade 销量经典的按键布局已做 DOM 验证。
+- **FBNeo 街机核心没有做端到端启动**：需要一个合法的公开 FBNeo zip；Neo Geo 还需要 BIOS。Arcade 按键布局已做 DOM 验证。
 - **实体手柄**：未在真实硬件上测试 Gamepad API；代码依赖 EmulatorJS 自带 GamepadHandler，并额外显示连接状态。
 - **触屏虚拟手柄**：已在 Chrome 移动模拟（`hasTouch` + CDP 触摸事件）验证多指、8 向、按压态与 `navigator.vibrate` 调用；未在真实 iOS / Android 硬件上验证手感与震动马达强度。
 - **真实电池存档游戏**：测试 ROM 不产生 SRAM；`/data/saves` IDBFS 和自动 flush 路径也已验证，但没有用带电池的游戏生成实际 `.srm` 文件。

@@ -76,6 +76,9 @@ function byId<T extends HTMLElement>(id: string): T {
 function playerElements() {
   return {
     overlay: byId<HTMLElement>("player"),
+    bar: byId<HTMLElement>("player-bar"),
+    barToggle: byId<HTMLButtonElement>("player-bar-toggle"),
+    barHide: byId<HTMLButtonElement>("player-bar-hide"),
     frame: byId<HTMLIFrameElement>("player-frame"),
     title: byId<HTMLElement>("player-title"),
     platform: byId<HTMLElement>("player-platform"),
@@ -686,6 +689,15 @@ function bindButtons(): void {
   if (buttonsBound) return;
   buttonsBound = true;
   const elements = playerElements();
+  const setBarOpen = (open: boolean): void => {
+    elements.bar.classList.toggle("is-open", open);
+    elements.barToggle.setAttribute("aria-expanded", String(open));
+    if (!open) virtualPad?.closeSettings();
+  };
+  elements.barToggle.addEventListener("click", () => {
+    setBarOpen(!elements.bar.classList.contains("is-open"));
+  });
+  elements.barHide.addEventListener("click", () => setBarOpen(false));
   elements.back.addEventListener("click", () => void closePlayer());
   elements.errorBack.addEventListener("click", () => void closePlayer());
   elements.pause.addEventListener("click", () => void togglePause());
@@ -792,6 +804,8 @@ export function openPlayer(rom: RomMeta | BuiltinRom, callbacks: SessionCallback
   elements.platform.className = `platform-chip platform-chip--${platform.id}`;
   elements.overlay.hidden = false;
   elements.overlay.dataset.platform = platform.id;
+  elements.bar.classList.remove("is-open");
+  elements.barToggle.setAttribute("aria-expanded", "false");
   document.body.classList.add("player-open");
   updatePauseUi();
   updateFastForwardUi();

@@ -1,6 +1,5 @@
 import "./styles.css";
 import {
-  bindClassicRom,
   clearRomLibrary,
   deleteRom,
   listRoms,
@@ -25,13 +24,6 @@ import {
   romFileName,
   type BuiltinRom,
 } from "./lib/builtinRoms";
-import {
-  loadClassics,
-  type ClassicEntry,
-  type ClassicPlatformCatalog,
-  type ClassicsCatalog,
-} from "./lib/classics";
-import { buildClassicCover } from "./ui/classicCover";
 import { formatBytes } from "./lib/format";
 import { getStorageSnapshot, requestPersistentStorage } from "./lib/storage";
 import { saveTokenForRom } from "./lib/saveIdentity";
@@ -49,13 +41,10 @@ const BASE_URL = import.meta.env.BASE_URL;
 
 let roms: RomMeta[] = [];
 let builtinRoms: BuiltinRom[] = [];
-let classics: ClassicsCatalog | null = null;
 let storageRequestToken = 0;
 let dragDepth = 0;
 let featuredQuery = "";
 let featuredPlatform: PlatformId | "all" = "all";
-let featuredTab: "free" | "classics" = "free";
-let pendingClassic: ClassicEntry | null = null;
 const addingBuiltinIds = new Set<string>();
 const cachedBuiltinIds = new Set<string>();
 
@@ -230,69 +219,9 @@ function renderFeaturedCard(rom: BuiltinRom): HTMLElement {
   return article;
 }
 
-function findRomForClassic(entry: ClassicEntry): RomMeta | undefined {
-  return roms.find((rom) => rom.classicId === entry.id);
-}
-
-function renderClassicCard(entry: ClassicEntry): HTMLElement {
-  const info = PLATFORMS[entry.platform];
-  const bound = findRomForClassic(entry);
-  const article = make("article", `classic-card classic-card--${entry.platform}`);
-  article.setAttribute("role", "listitem");
-  article.dataset.classicId = entry.id;
-  article.dataset.platform = entry.platform;
-  article.dataset.rank = String(entry.rank);
-  article.style.setProperty("--card-a", info.colors.from);
-  article.style.setProperty("--card-b", info.colors.to);
-  article.style.setProperty("--card-ink", info.colors.ink);
-
-  const main = make("button", "classic-card__main") as HTMLButtonElement;
-  main.type = "button";
-  main.setAttribute(
-    "aria-label",
-    `${bound ? "开玩" : "一键开玩"} ${entry.title}（${info.label}，No.${entry.rank}）`,
-  );
-  main.addEventListener("click", () => void playClassic(entry));
-
-  const cover = buildClassicCover(entry);
-
-  const body = make("div", "classic-card__body");
-  const titleRow = make("div", "classic-card__title-row");
-  const title = make("h3", "classic-card__title", entry.title);
-  const chip = make("span", `platform-chip platform-chip--${entry.platform}`, info.short);
-  titleRow.append(title, chip);
-  const meta = make(
-    "p",
-    "classic-card__meta",
-    `No.${entry.rank} · ${entry.year} · ${entry.sales}`,
-  );
-  body.append(titleRow, meta);
-  main.append(cover, body);
-
-  const actions = make("div", "classic-card__actions");
-  const play = make(
-    "button",
-    `btn btn--primary btn--sm classic-card__play${bound ? " is-ready" : ""}`,
-    bound ? "已就绪 · 开玩" : "一键开玩",
-  ) as HTMLButtonElement;
-  play.type = "button";
-  play.setAttribute("aria-label", `${bound ? "已就绪，开玩" : "一键开玩"} ${entry.title}`);
-  play.addEventListener("click", () => void playClassic(entry));
-  const status = make(
-    "span",
-    `classic-card__status${bound ? " is-ready" : ""}`,
-    bound ? "已绑定本地 ROM" : "需自备合法 ROM",
-  );
-  actions.append(play, status);
-
-  article.append(main, actions);
-  return article;
-}
-
-function renderPlatformFilters(freeAvailable: PlatformId[], classicAvailable: PlatformId[]): void {
+function renderPlatformFilters(available: PlatformId[]): void {
   const wrap = byId("platform-filters");
   wrap.replaceChildren();
-  const available = featuredTab === "free" ? freeAvailable : classicAvailable;
   if (available.length === 0) return;
 
   const addChip = (id: PlatformId | "all", label: string, count: number): void => {
@@ -305,18 +234,10 @@ function renderPlatformFilters(freeAvailable: PlatformId[], classicAvailable: Pl
     wrap.appendChild(button);
   };
 
-  const countFor = (platform: PlatformId): number =>
-    featuredTab === "free"
-      ? builtinRoms.filter((rom) => rom.platform === platform).length
-      : (classics?.entries.filter((entry) => entry.platform === platform).length ?? 0);
-
-  addChip(
-    "all",
-    "全部",
-    featuredTab === "free" ? builtinRoms.length : (classics?.entries.length ?? 0),
-  );
+  addChip("all", "全部", builtinRoms.length);
   for (const id of available) {
-    addChip(id, PLATFORM_FILTER_LABELS[id], countFor(id));
+    const count = builtinRoms.filter((rom) => rom.platform === id).length;
+    addChip(id, PLATFORM_FILTER_LABELS[id], count);
   }
 }
 
@@ -357,85 +278,16 @@ function renderFreeSections(sections: HTMLElement, empty: HTMLElement): void {
   }
 }
 
-function renderClassicSections(sections: HTMLElement, empty: HTMLElement): void {
-  if (!classics) {
-    empty.textContent = "销量经典目录暂时不可用。";
-    empty.hidden = false;
-    return;
-  }
-
-  let rendered = 0;
-  for (const platform of PLATFORM_ORDER) {
-    const catalog: ClassicPlatformCatalog | undefined = classics.platforms.find(
-      (section) => section.platform === platform,
-    );
-    if (!catalog) continue;
-    if (featuredPlatform !== "all" && featuredPlatform !== platform) continue;
-    const items = catalog.entries.filter(
-      (entry) =>
-        featuredQuery === "" || entry.title.toLowerCase().includes(featuredQuery),
-    );
-    if (items.length === 0) continue;
-    rendered += items.length;
-
-    const block = make("section", "builtin-section classic-section");
-    block.dataset.platform = platform;
-    const head = make("div", "builtin-section__head");
-    head.append(
-      make("h3", undefined, catalog.heading),
-      make("span", "builtin-section__count", `${items.length} 款 · ${catalog.metricLabel}`),
-    );
-    const method = make("p", "classic-section__methodology", catalog.methodology);
-    const grid = make("div", "classic-grid");
-    grid.setAttribute("role", "list");
-    for (const entry of items) grid.appendChild(renderClassicCard(entry));
-    block.append(head, method, grid);
-    sections.appendChild(block);
-  }
-
-  if (rendered === 0) {
-    empty.textContent = "没有找到符合条件的销量经典。";
-    empty.hidden = false;
-  } else {
-    empty.hidden = true;
-  }
-}
-
 function renderFeatured(): void {
   byId("builtin-count").textContent = String(builtinRoms.length);
-  byId("classics-count").textContent = String(classics?.entries.length ?? 0);
-
-  for (const tab of document.querySelectorAll<HTMLButtonElement>("#featured-tabs [data-tab]")) {
-    const active = tab.dataset.tab === featuredTab;
-    tab.classList.toggle("is-active", active);
-    tab.setAttribute("aria-selected", String(active));
-  }
-
   const freeAvailable = PLATFORM_ORDER.filter((id) =>
     builtinRoms.some((rom) => rom.platform === id),
   );
-  const classicAvailable = PLATFORM_ORDER.filter((id) =>
-    classics?.platforms.some((section) => section.platform === id && section.entries.length > 0),
-  );
-  renderPlatformFilters(freeAvailable, classicAvailable);
-
-  const notice = byId("classics-notice");
-  if (featuredTab === "classics") {
-    notice.hidden = false;
-    notice.textContent =
-      (classics?.notice ?? "销量经典只提供目录信息，不含 ROM 或官方封面。") +
-      " 首次点「一键开玩」时选择你自己的合法 ROM，导入后会记住映射，下次直接开玩。";
-  } else {
-    notice.hidden = true;
-    notice.textContent = "";
-  }
-
+  renderPlatformFilters(freeAvailable);
   const sections = byId("featured-sections");
   sections.replaceChildren();
-  const empty = byId("builtin-empty");
-  if (featuredTab === "free") renderFreeSections(sections, empty);
-  else renderClassicSections(sections, empty);
-  if (featuredTab === "free") void refreshCachedBadges();
+  renderFreeSections(sections, byId("builtin-empty"));
+  void refreshCachedBadges();
 }
 
 async function refreshCachedBadges(): Promise<void> {
@@ -465,135 +317,6 @@ function launchBuiltin(rom: BuiltinRom): void {
       openHelp(meta.platform);
     },
   });
-}
-
-function setClassicError(message: string): void {
-  const error = byId("classic-import-error");
-  error.textContent = message;
-  error.hidden = message === "";
-}
-
-function openClassicImport(entry: ClassicEntry): void {
-  if (isPlayerOpen()) return;
-  const info = PLATFORMS[entry.platform];
-  pendingClassic = entry;
-  const dialog = byId<HTMLDialogElement>("classic-import-dialog");
-  const input = byId<HTMLInputElement>("classic-import-input");
-  const exts = info.extensions.map((ext) => `.${ext}`).join(" ");
-  byId("classic-import-kicker").textContent = `销量经典 · No.${entry.rank} · ${info.short}`;
-  byId("classic-import-title").textContent = `《${entry.title}》需要你自己的合法 ROM`;
-  byId("classic-import-body").textContent =
-    `《${entry.title}》（${entry.year}）是商业游戏。本应用不提供、不托管、也不会自动下载它的 ROM；` +
-    `请选择你自己合法拥有或有权使用的 ${info.short} ROM 文件。导入后会记住这条映射，` +
-    `下次点开直接启动。`;
-  byId("classic-import-accept").textContent = `支持 ${exts} 文件`;
-  byId("classic-import-drop-title").textContent = `选择或拖入 ${info.short} ROM 文件`;
-  input.accept = info.extensions.map((ext) => `.${ext}`).join(",");
-  input.value = "";
-  setClassicError("");
-  if (!dialog.open) dialog.showModal();
-  input.focus();
-}
-
-function closeClassicImport(): void {
-  const dialog = byId<HTMLDialogElement>("classic-import-dialog");
-  if (dialog.open) dialog.close();
-  pendingClassic = null;
-  setClassicError("");
-}
-
-function validateClassicFile(
-  entry: ClassicEntry,
-  file: File,
-): { ok: true; platform: PlatformId; ext: string } | { ok: false; message: string } {
-  const info = PLATFORMS[entry.platform];
-  const exts = info.extensions.map((ext) => `.${ext}`).join(" ");
-  const platform = detectPlatform(file.name);
-  if (!platform) {
-    return {
-      ok: false,
-      message: `文件类型不支持：请选择 ${info.short} ROM 文件（${exts}）。`,
-    };
-  }
-  if (platform.id !== entry.platform) {
-    return {
-      ok: false,
-      message: `平台不匹配：《${entry.title}》需要 ${info.short} ROM（${exts}），你选择的是 ${platform.short} 文件（${file.name}）。`,
-    };
-  }
-  if (file.size <= 0) {
-    return { ok: false, message: "文件是空的，请重新选择有效的 ROM 文件。" };
-  }
-  if (file.size > MAX_ROM_SIZE) {
-    return { ok: false, message: "文件超过 512 MB 上限，无法导入。" };
-  }
-  return { ok: true, platform: entry.platform, ext: extensionOf(file.name) || info.extensions[0] };
-}
-
-async function importClassicFile(entry: ClassicEntry, file: File): Promise<void> {
-  if (isPlayerOpen()) return;
-  const validation = validateClassicFile(entry, file);
-  if (!validation.ok) {
-    setClassicError(validation.message);
-    return;
-  }
-  setClassicError("");
-  const dropTitle = byId("classic-import-drop-title");
-  const originalDropTitle = dropTitle.textContent ?? "选择或拖入 ROM 文件";
-  dropTitle.textContent = "正在写入本机…";
-  const input = byId<HTMLInputElement>("classic-import-input");
-  input.disabled = true;
-
-  try {
-    const existing = roms.find(
-      (rom) =>
-        rom.fileName === file.name &&
-        rom.size === file.size &&
-        (!rom.classicId || rom.classicId === entry.id),
-    );
-    let meta: RomMeta | undefined;
-    if (existing) {
-      meta = await bindClassicRom(existing.id, entry.id);
-    } else {
-      const next: RomMeta = {
-        id: newRomId(),
-        title: entry.title,
-        fileName: file.name,
-        ext: validation.ext,
-        platform: entry.platform,
-        size: file.size,
-        importedAt: Date.now(),
-        lastPlayedAt: null,
-        classicId: entry.id,
-      };
-      await saveRom(next, file);
-      meta = next;
-    }
-    if (!meta) throw new Error("无法保存 ROM 映射，请重试。");
-    await requestPersistentStorage();
-    await reloadLibrary();
-    closeClassicImport();
-    toast(`《${entry.title}》已绑定本地 ROM，下次点开即玩`, "success", 4200);
-    await launchRom(meta);
-  } catch (error) {
-    console.error("classic import failed", entry.id, error);
-    setClassicError(
-      error instanceof Error ? `导入失败：${error.message}` : "导入失败，请重试。",
-    );
-  } finally {
-    input.disabled = false;
-    dropTitle.textContent = originalDropTitle;
-  }
-}
-
-async function playClassic(entry: ClassicEntry): Promise<void> {
-  if (isPlayerOpen()) return;
-  const bound = findRomForClassic(entry);
-  if (bound) {
-    await launchRom(bound);
-    return;
-  }
-  openClassicImport(entry);
 }
 
 async function addBuiltinToLibrary(
@@ -886,7 +609,6 @@ function buildHelpContent(focusPlatform?: PlatformId): void {
   const quickList = make("ul", "help-list");
   for (const text of [
     "免费精选点「开始玩」会按需下载并缓存，已缓存后秒开。",
-    "销量经典只提供目录，首次点「一键开玩」选择你自己的合法 ROM，之后会记住映射直接开玩。",
     "也可以拖入或「导入 ROM」多选自己的卡带；首次启动需要联网加载模拟器。",
   ]) {
     quickList.appendChild(make("li", undefined, text));
@@ -1027,60 +749,8 @@ function bindUi(): void {
     renderFeatured();
   });
 
-  byId("featured-tabs").addEventListener("click", (event) => {
-    const target = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-tab]");
-    if (!target) return;
-    const tab = target.dataset.tab === "classics" ? "classics" : "free";
-    if (tab === featuredTab) return;
-    featuredTab = tab;
-    featuredPlatform = "all";
-    renderFeatured();
-  });
-
   byId("hero-free-btn").addEventListener("click", () => {
-    featuredTab = "free";
-    renderFeatured();
     byId("featured-view").scrollIntoView({ behavior: "smooth", block: "start" });
-  });
-
-  const classicDialog = byId<HTMLDialogElement>("classic-import-dialog");
-  const classicInput = byId<HTMLInputElement>("classic-import-input");
-  const classicDrop = byId("classic-import-drop");
-  byId("classic-import-close").addEventListener("click", closeClassicImport);
-  byId("classic-import-cancel").addEventListener("click", closeClassicImport);
-  classicDialog.addEventListener("close", () => {
-    pendingClassic = null;
-    setClassicError("");
-    classicDrop.classList.remove("is-dragging");
-  });
-  classicInput.addEventListener("change", () => {
-    const entry = pendingClassic;
-    const file = classicInput.files?.[0];
-    classicInput.value = "";
-    if (!entry || !file) return;
-    void importClassicFile(entry, file);
-  });
-  classicDrop.addEventListener("dragenter", (event) => {
-    event.preventDefault();
-    event.stopPropagation();
-    classicDrop.classList.add("is-dragging");
-  });
-  classicDrop.addEventListener("dragover", (event) => {
-    event.preventDefault();
-    event.stopPropagation();
-    classicDrop.classList.add("is-dragging");
-  });
-  classicDrop.addEventListener("dragleave", () => {
-    classicDrop.classList.remove("is-dragging");
-  });
-  classicDrop.addEventListener("drop", (event) => {
-    event.preventDefault();
-    event.stopPropagation();
-    classicDrop.classList.remove("is-dragging");
-    const entry = pendingClassic;
-    const file = event.dataTransfer?.files?.[0];
-    if (!entry || !file) return;
-    void importClassicFile(entry, file);
   });
 
   byId("clear-library-btn").addEventListener("click", () => void clearLibrary());
@@ -1140,10 +810,9 @@ async function boot(): Promise<void> {
   bindUi();
   registerServiceWorker();
 
-  const [libraryResult, builtinResult, classicsResult] = await Promise.allSettled([
+  const [libraryResult, builtinResult] = await Promise.allSettled([
     listRoms(),
     loadBuiltinRoms(),
-    loadClassics(),
   ]);
 
   if (libraryResult.status === "fulfilled") {
@@ -1159,13 +828,6 @@ async function boot(): Promise<void> {
   } else {
     console.warn("[builtin] manifest unavailable", builtinResult.reason);
     builtinRoms = [];
-  }
-
-  if (classicsResult.status === "fulfilled") {
-    classics = classicsResult.value;
-  } else {
-    console.warn("[classics] catalog unavailable", classicsResult.reason);
-    classics = null;
   }
 
   render();
